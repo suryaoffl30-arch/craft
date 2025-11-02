@@ -50,9 +50,13 @@ const onboardingSchema = z.object({
   linkedinUrl: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
   gender: z.enum(['Male', 'Female'], { required_error: 'Gender is required.' }),
   tenthGrade: z.string().optional(),
+  tenthGradeYear: z.string().optional(),
   twelfthGrade: z.string().optional(),
+  twelfthGradeYear: z.string().optional(),
   ugGrade: z.string().optional(),
+  ugGradeYear: z.string().optional(),
   pgCgpa: z.string().optional(),
+  pgCgpaYear: z.string().optional(),
   workExperience: z.array(experienceSchema).optional(),
   currentlyDoing: z.string().optional(),
   internships: z.array(internshipSchema).optional(),
@@ -101,9 +105,13 @@ export default function OnboardingForm() {
       linkedinUrl: '',
       gender: undefined,
       tenthGrade: '',
+      tenthGradeYear: '',
       twelfthGrade: '',
+      twelfthGradeYear: '',
       ugGrade: '',
+      ugGradeYear: '',
       pgCgpa: '',
+      pgCgpaYear: '',
       workExperience: [{ role: '', startDate: '', endDate: '' }],
       currentlyDoing: '',
       internships: [{ role: '', startDate: '', endDate: '' }],
@@ -214,34 +222,66 @@ export default function OnboardingForm() {
                 )}
                 {currentStep === 1 && (
                   <>
-                    <FormField control={form.control} name="tenthGrade" render={({ field }) => (
-                      <FormItem>
+                    <FormItem>
                         <FormLabel>10th Grade Percentage/CGPA</FormLabel>
-                        <FormControl><Input placeholder="e.g., 85% or 9.2" {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}/>
-                    <FormField control={form.control} name="twelfthGrade" render={({ field }) => (
-                      <FormItem>
+                        <div className="flex gap-4">
+                            <FormField control={form.control} name="tenthGrade" render={({ field }) => (
+                                <FormControl><Input placeholder="e.g., 85% or 9.2" {...field} /></FormControl>
+                            )}/>
+                            <FormField control={form.control} name="tenthGradeYear" render={({ field }) => (
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Year" /></SelectTrigger></FormControl>
+                                    <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                                </Select>
+                            )}/>
+                        </div>
+                         <FormMessage />
+                    </FormItem>
+                    <FormItem>
                         <FormLabel>12th Grade Percentage/CGPA</FormLabel>
-                        <FormControl><Input placeholder="e.g., 88% or 9.5" {...field} /></FormControl>
+                        <div className="flex gap-4">
+                            <FormField control={form.control} name="twelfthGrade" render={({ field }) => (
+                                <FormControl><Input placeholder="e.g., 88% or 9.5" {...field} /></FormControl>
+                            )}/>
+                             <FormField control={form.control} name="twelfthGradeYear" render={({ field }) => (
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Year" /></SelectTrigger></FormControl>
+                                    <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                                </Select>
+                            )}/>
+                        </div>
                         <FormMessage />
-                      </FormItem>
-                    )}/>
-                    <FormField control={form.control} name="ugGrade" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>UG Grade/CGPA</FormLabel>
-                         <FormControl><Input placeholder="e.g., 76% or 8.1" {...field} /></FormControl>
+                    </FormItem>
+                    <FormItem>
+                        <FormLabel>Undergraduate Grade/CGPA</FormLabel>
+                        <div className="flex gap-4">
+                            <FormField control={form.control} name="ugGrade" render={({ field }) => (
+                                <FormControl><Input placeholder="e.g., 76% or 8.1" {...field} /></FormControl>
+                            )}/>
+                             <FormField control={form.control} name="ugGradeYear" render={({ field }) => (
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Year" /></SelectTrigger></FormControl>
+                                    <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                                </Select>
+                            )}/>
+                        </div>
                         <FormMessage />
-                      </FormItem>
-                    )}/>
-                    <FormField control={form.control} name="pgCgpa" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Post Graduate CGPA (if applicable)</FormLabel>
-                         <FormControl><Input placeholder="e.g., 8.5" {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}/>
+                    </FormItem>
+                    <FormItem>
+                        <FormLabel>Postgraduate CGPA (if applicable)</FormLabel>
+                        <div className="flex gap-4">
+                            <FormField control={form.control} name="pgCgpa" render={({ field }) => (
+                                <FormControl><Input placeholder="e.g., 8.5" {...field} /></FormControl>
+                            )}/>
+                             <FormField control={form.control} name="pgCgpaYear" render={({ field }) => (
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Year" /></SelectTrigger></FormControl>
+                                    <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                                </Select>
+                            )}/>
+                        </div>
+                         <FormMessage />
+                    </FormItem>
                   </>
                 )}
                 {currentStep === 2 && (

@@ -107,6 +107,18 @@
         },
         "skillSets": {
             "type": "string"
+        },
+        "tenthGradeYear": {
+            "type": "string"
+        },
+        "twelfthGradeYear": {
+            "type": "string"
+        },
+        "ugGradeYear": {
+            "type": "string"
+        },
+        "pgCgpaYear": {
+            "type": "string"
         }
       },
       "required": [
