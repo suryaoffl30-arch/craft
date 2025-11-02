@@ -38,8 +38,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import AiChatAssistant from '@/components/ai/chat-assistant';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { useDocumentData } from 'react-firebase-hooks/firestore';
+import { doc } from 'firebase/firestore';
+import { useEffect } from 'react';
 
 export default function DashboardLayout({
   children,
@@ -50,6 +53,21 @@ export default function DashboardLayout({
   const router = useRouter();
   const auth = useAuth();
   const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [firestore, user]
+  );
+  const [userData, loading] = useDocumentData(userRef);
+
+  useEffect(() => {
+    if (!loading && user && userData && !userData.onboardingCompleted) {
+      if (pathname !== '/dashboard/onboarding') {
+        router.push('/dashboard/onboarding');
+      }
+    }
+  }, [user, userData, loading, pathname, router]);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -136,15 +154,25 @@ export default function DashboardLayout({
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                <Button
+                  variant="ghost"
+                  className="relative h-8 w-8 rounded-full"
+                >
                   <Avatar>
-                    <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/avatar/100/100"} data-ai-hint="person" />
-                    <AvatarFallback>{user?.email?.[0].toUpperCase() || 'U'}</AvatarFallback>
+                    <AvatarImage
+                      src={user?.photoURL || 'https://picsum.photos/seed/avatar/100/100'}
+                      data-ai-hint="person"
+                    />
+                    <AvatarFallback>
+                      {user?.email?.[0].toUpperCase() || 'U'}
+                    </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{user?.displayName || user?.email}</DropdownMenuLabel>
+                <DropdownMenuLabel>
+                  {user?.displayName || user?.email}
+                </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/dashboard/settings">Profile</Link>
@@ -162,10 +190,11 @@ export default function DashboardLayout({
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
-            {children}
-            <AiChatAssistant />
+          {children}
+          <AiChatAssistant />
         </main>
       </SidebarInset>
     </SidebarProvider>
   );
 }
+    

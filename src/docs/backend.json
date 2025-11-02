@@ -50,6 +50,31 @@
           "type": "string",
           "description": "URL of the user's uploaded resume.",
           "format": "uri"
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Flag to indicate if the user has completed the onboarding process."
+        },
+        "tenthGrade": {
+          "type": "string"
+        },
+        "twelfthGrade": {
+          "type": "string"
+        },
+        "ugGrade": {
+          "type": "string"
+        },
+        "workExperience": {
+          "type": "string"
+        },
+        "internships": {
+          "type": "string"
+        },
+        "positives": {
+          "type": "string"
+        },
+        "negatives": {
+          "type": "string"
         }
       },
       "required": [
@@ -304,7 +329,8 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com"
     ]
   },
   "firestore": {
@@ -465,3 +491,4 @@
     "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, while adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). I have also followed the architecture stratigies. \n\n**Authorization Independence:**\n\n*   Denormalization is heavily used to avoid `get()` calls in security rules. For instance, the `RoadmapItem` collection is structured under `/users/{userId}/roadmapItems/{roadmapItemId}`, ensuring that each roadmap item inherits the user's ID. This eliminates the need to fetch user data when applying security rules to roadmap items.\n\n**Structural Segregation:**\n\n*   User-specific data is segregated under `/users/{userId}` to ensure that only the user has access to their data. This segregation simplifies the security rules, as each collection has a clear and consistent access pattern.\n\n**Access Modeling:**\n\n*   **Path-Based Ownership:** The `/users/{userId}` path ensures that user-specific data like roadmap items and company bookmarks are directly owned by the user, making security rules straightforward.\n\n**QAPs (Rules Are Not Filters):**\n\n*   The structure supports secure `list` operations by ensuring that each collection's documents share the same security requirements. Segregation of user-specific data under `/users/{userId}` allows listing only the documents owned by the authenticated user without needing complex filtering rules.\n\n\n**Additional Notes:**\n\n*   The structure is designed to be easily extensible. New features can be added by creating new collections or subcollections under the appropriate paths.\n*   All IDs are strings, which aligns with Firestore best practices.\n\nThis structure enables clear, robust, and easily debuggable security rules, ensuring a secure and scalable application."
   }
 }
+    
