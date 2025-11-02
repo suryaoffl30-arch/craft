@@ -2,9 +2,9 @@ export default function FemaleCharacter(props: React.SVGProps<SVGSVGElement>) {
     return (
         <svg viewBox="0 0 200 300" width="200" height="300" xmlns="http://www.w3.org/2000/svg" {...props}>
             <defs>
-                <linearGradient id="skin-gradient-female" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#F4D3C2" />
-                    <stop offset="100%" stopColor="#E6B4A3" />
+                <linearGradient id="skin-gradient-female-light" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#fdece2" />
+                    <stop offset="100%" stopColor="#fadbc5" />
                 </linearGradient>
                 <linearGradient id="dress-gradient-female" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stopColor="hsl(var(--primary))" />
@@ -22,8 +22,8 @@ export default function FemaleCharacter(props: React.SVGProps<SVGSVGElement>) {
             
             <g style={{ filter: 'url(#shadow-female)' }}>
                 {/* Legs */}
-                <rect x="80" y="230" width="18" height="60" fill="url(#skin-gradient-female)" />
-                <rect x="102" y="230" width="18" height="60" fill="url(#skin-gradient-female)" />
+                <rect x="80" y="230" width="18" height="60" fill="url(#skin-gradient-female-light)" />
+                <rect x="102" y="230" width="18" height="60" fill="url(#skin-gradient-female-light)" />
 
                 {/* Feet */}
                 <ellipse cx="89" cy="290" rx="12" ry="6" fill="#6A4480" />
@@ -33,14 +33,14 @@ export default function FemaleCharacter(props: React.SVGProps<SVGSVGElement>) {
                 <path d="M 80 105 L 120 105 L 135 230 L 65 230 Z" fill="url(#dress-gradient-female)" />
                 
                 {/* Arms */}
-                <path d="M 80 115 C 65 130, 60 160, 70 180 L 75 178 C 70 155, 75 130, 82 118 Z" fill="url(#skin-gradient-female)" />
-                <path d="M 120 115 C 135 130, 140 160, 130 180 L 125 178 C 130 155, 125 130, 118 118 Z" fill="url(#skin-gradient-female)" />
+                <path d="M 80 115 C 65 130, 60 160, 70 180 L 75 178 C 70 155, 75 130, 82 118 Z" fill="url(#skin-gradient-female-light)" />
+                <path d="M 120 115 C 135 130, 140 160, 130 180 L 125 178 C 130 155, 125 130, 118 118 Z" fill="url(#skin-gradient-female-light)" />
 
                 {/* Neck */}
-                <rect x="94" y="100" width="12" height="10" fill="url(#skin-gradient-female)" />
+                <rect x="94" y="100" width="12" height="10" fill="url(#skin-gradient-female-light)" />
 
                 {/* Head */}
-                <circle cx="100" cy="70" r="35" fill="url(#skin-gradient-female)" />
+                <circle cx="100" cy="70" r="35" fill="url(#skin-gradient-female-light)" />
 
                 {/* Hair */}
                 <path d="M 65,85 C 60,30 140,30 135,85 C 135,95 125,105 100,105 C 75,105 65,95 65,85 Z" fill="#4A2E20" />
