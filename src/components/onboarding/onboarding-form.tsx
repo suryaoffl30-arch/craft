@@ -69,7 +69,20 @@ export default function OnboardingForm() {
 
   const form = useForm<OnboardingFormValues>({
     resolver: zodResolver(onboardingSchema),
-    defaultValues: { gender: 'Male' },
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      phoneNumber: '',
+      gender: 'Male',
+      tenthGrade: '',
+      twelfthGrade: '',
+      ugGrade: '',
+      workExperience: '',
+      internships: '',
+      skillSets: '',
+      positives: '',
+      negatives: '',
+    },
   });
 
   const selectedGender = form.watch('gender');
@@ -250,5 +263,3 @@ export default function OnboardingForm() {
     </Card>
   );
 }
-
-    
