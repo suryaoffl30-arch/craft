@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useUser } from '@/firebase';
-import { doc, updateDoc, writeBatch } from 'firebase/firestore';
+import { doc, writeBatch } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import { useForm } from 'react-hook-form';
@@ -58,14 +58,25 @@ function DataManagementCard() {
     setIsLoading(true);
     try {
       const batch = writeBatch(firestore);
-      companySeedData.forEach(company => {
-        const companyRef = doc(firestore, 'companies', company.id);
-        batch.set(companyRef, company);
+      // Check if the imported data has the expected structure
+      const companies = Array.isArray(companySeedData) 
+        ? companySeedData 
+        : (companySeedData as any).companies || [];
+
+      if (!companies || companies.length === 0) {
+        throw new Error("No company data found or the JSON format is incorrect.");
+      }
+      
+      companies.forEach((company: any) => {
+        // Ensure each company has a unique ID, if not, generate one.
+        const id = company.id || `${company.name.toLowerCase().replace(/\s+/g, '-')}-${company.Rank}`;
+        const companyRef = doc(firestore, 'companies', id);
+        batch.set(companyRef, { ...company, id });
       });
       await batch.commit();
       toast({
         title: 'Data Seeded',
-        description: `${companySeedData.length} companies have been uploaded to Firestore.`,
+        description: `${companies.length} companies have been uploaded to Firestore.`,
       });
     } catch (error: any) {
       toast({
