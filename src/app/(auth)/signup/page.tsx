@@ -23,7 +23,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Eye, EyeOff, Rocket } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
@@ -36,10 +36,7 @@ import { getAuth, onAuthStateChanged } from "firebase/auth";
 
 const signupSchema = z
   .object({
-    firstName: z.string().min(1, 'First name is required'),
-    lastName: z.string().min(1, 'Last name is required'),
     email: z.string().email('Invalid email address'),
-    phone: z.string().min(10, 'Phone number must be at least 10 digits'),
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters long')
@@ -91,9 +88,9 @@ const PasswordStrength = ({ password }: { password?: string }) => {
         setStrength({ value: (score / 4) * 100, color, label });
     };
 
-    useState(() => {
+    useEffect(() => {
         if(password) calculateStrength(password);
-    })
+    }, [password])
     
     return (
         <div className='space-y-2'>
@@ -114,11 +111,8 @@ export default function SignupPage() {
     mode: 'onChange',
     defaultValues: {
       email: '',
-      phone: '',
       password: '',
       confirmPassword: '',
-      firstName: '',
-      lastName: '',
     },
   });
   const passwordValue = form.watch('password');
@@ -132,9 +126,6 @@ export default function SignupPage() {
             const userData = {
                 id: user.uid,
                 email: data.email,
-                phoneNumber: data.phone,
-                firstName: data.firstName,
-                lastName: data.lastName,
             };
             setDocumentNonBlocking(userRef, userData, { merge: true });
             router.push('/dashboard');
@@ -189,34 +180,6 @@ export default function SignupPage() {
                   onSubmit={form.handleSubmit(onSubmit)}
                   className="space-y-4"
                 >
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="firstName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>First Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="John" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="lastName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Last Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Doe" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
                   <FormField
                     control={form.control}
                     name="email"
@@ -225,19 +188,6 @@ export default function SignupPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                           <Input placeholder="m@example.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
-                        <FormControl>
-                          <Input placeholder="123-456-7890" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
