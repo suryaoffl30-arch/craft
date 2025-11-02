@@ -53,7 +53,7 @@ const onboardingSchema = z.object({
   gender: z.enum(['Male', 'Female'], { required_error: 'Gender is required.' }),
   tenthGrade: z.string().optional(),
   tenthGradeYear: z.string().optional(),
-  twelfthGrade: zstring().optional(),
+  twelfthGrade: z.string().optional(),
   twelfthGradeYear: z.string().optional(),
   ugGrade: z.string().optional(),
   ugGradeYear: z.string().optional(),
