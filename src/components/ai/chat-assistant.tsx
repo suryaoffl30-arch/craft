@@ -114,7 +114,7 @@ export default function AiChatAssistant() {
                             <div key={message.id} className={`flex items-start gap-3 ${message.role === 'user' ? 'justify-end' : ''}`}>
                                 {message.role === 'assistant' && <div className="p-2 rounded-full bg-primary/10 text-primary"><Bot size={20} /></div>}
                                 <div className={`rounded-lg px-4 py-2 max-w-[80%] ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-secondary'}`}>
-                                    <p className="text-sm">{message.text}</p>
+                                    <p className="text-sm whitespace-pre-wrap">{message.text}</p>
                                 </div>
                                 {message.role === 'user' && <div className="p-2 rounded-full bg-secondary text-foreground"><User size={20} /></div>}
                             </div>
