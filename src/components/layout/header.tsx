@@ -42,7 +42,7 @@ export default function Header() {
       }`}
     >
       <div className="container flex h-16 items-center">
-        <Link href="/" className="mr-6 flex items-center gap-2">
+        <Link href="/" className="mr-6 flex items-center gap-2" prefetch={false}>
           <Rocket className="h-6 w-6 text-primary" />
           <span className="hidden font-bold sm:inline-block font-headline text-lg">
             CareerCraft AI
@@ -54,6 +54,7 @@ export default function Header() {
               key={link.href}
               href={link.href}
               className="font-medium text-foreground/60 transition-colors hover:text-foreground/80"
+              prefetch={false}
             >
               {link.label}
             </Link>
@@ -89,10 +90,10 @@ export default function Header() {
           </div>
           <div className="hidden md:flex items-center gap-2">
             <Button variant="ghost" asChild>
-              <Link href="/login">Login</Link>
+              <Link href="/login" prefetch={false}>Login</Link>
             </Button>
             <Button asChild>
-              <Link href="/signup">Sign Up</Link>
+              <Link href="/signup" prefetch={false}>Sign Up</Link>
             </Button>
           </div>
           <Sheet>
@@ -104,7 +105,7 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent side="right">
               <div className="flex flex-col gap-6 pt-6">
-                <Link href="/" className="flex items-center gap-2">
+                <Link href="/" className="flex items-center gap-2" prefetch={false}>
                     <Rocket className="h-6 w-6 text-primary" />
                     <span className="font-bold font-headline text-lg">
                         CareerCraft AI
@@ -115,16 +116,17 @@ export default function Header() {
                     key={link.href}
                     href={link.href}
                     className="text-lg font-medium"
+                    prefetch={false}
                   >
                     {link.label}
                   </Link>
                 ))}
                 <div className="flex items-center gap-2">
                     <Button variant="ghost" asChild className="flex-1">
-                        <Link href="/login">Login</Link>
+                        <Link href="/login" prefetch={false}>Login</Link>
                     </Button>
                     <Button asChild className="flex-1">
-                        <Link href="/signup">Sign Up</Link>
+                        <Link href="/signup" prefetch={false}>Sign Up</Link>
                     </Button>
                 </div>
                 <div className="flex justify-center gap-2">

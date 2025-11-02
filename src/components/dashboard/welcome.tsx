@@ -1,20 +1,36 @@
+'use client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { useUser } from '@/firebase';
+import { useEffect, useState } from 'react';
 
 export default function Welcome() {
+  const { user } = useUser();
   const readinessScore = 70;
   const motivationalTips = [
     "The secret of getting ahead is getting started.",
     "Believe you can and you're halfway there.",
     "The future belongs to those who believe in the beauty of their dreams.",
   ];
-  const tip = motivationalTips[Math.floor(Math.random() * motivationalTips.length)];
+  const [tip, setTip] = useState('');
+
+  useEffect(() => {
+    setTip(motivationalTips[Math.floor(Math.random() * motivationalTips.length)]);
+  }, []);
+
+  const getFirstName = () => {
+    if (user?.displayName) {
+      return user.displayName.split(' ')[0];
+    }
+    return 'there';
+  };
+
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="font-headline text-2xl">
-          Hi, Alex 👋 Here’s your current readiness snapshot.
+          Hi, {getFirstName()} 👋 Here’s your current readiness snapshot.
         </CardTitle>
       </CardHeader>
       <CardContent>

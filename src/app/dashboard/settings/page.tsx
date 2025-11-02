@@ -8,7 +8,6 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -32,8 +31,9 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useEffect } from 'react';
-import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -77,11 +77,23 @@ export default function SettingsPage() {
 
   const onSubmit = (data: ProfileFormValues) => {
     if (userRef) {
-      updateDocumentNonBlocking(userRef, data);
-      toast({
-        title: 'Profile Updated',
-        description: 'Your information has been saved.',
-      });
+      updateDoc(userRef, data)
+        .then(() => {
+          toast({
+            title: 'Profile Updated',
+            description: 'Your information has been saved.',
+          });
+        })
+        .catch(error => {
+            errorEmitter.emit(
+                'permission-error',
+                new FirestorePermissionError({
+                    path: userRef.path,
+                    operation: 'update',
+                    requestResourceData: data,
+                })
+            );
+        });
     }
   };
 
@@ -148,7 +160,7 @@ export default function SettingsPage() {
                     <FormLabel>Education Level</FormLabel>
                     <Select
                       onValueChange={field.onChange}
-                      defaultValue={field.value}
+                      value={field.value}
                     >
                       <FormControl>
                         <SelectTrigger>
