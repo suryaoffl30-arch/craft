@@ -52,6 +52,9 @@ const internshipSchema = z.object({
   endDate: z.string().optional(),
 });
 
+const numericString = (schema: z.ZodString) =>
+  schema.regex(/^\d*\.?\d*$/, 'Please enter a valid number.');
+
 const profileSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
@@ -59,13 +62,13 @@ const profileSchema = z.object({
   phoneNumber: z.string().optional(),
   linkedinUrl: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
   gender: z.enum(['Male', 'Female']).optional(),
-  tenthGrade: z.string().optional(),
+  tenthGrade: numericString(z.string()).optional().or(z.literal('')),
   tenthGradeYear: z.string().optional(),
-  twelfthGrade: z.string().optional(),
+  twelfthGrade: numericString(z.string()).optional().or(z.literal('')),
   twelfthGradeYear: z.string().optional(),
-  ugGrade: z.string().optional(),
+  ugGrade: numericString(z.string()).optional().or(z.literal('')),
   ugGradeYear: z.string().optional(),
-  pgCgpa: z.string().optional(),
+  pgCgpa: numericString(z.string()).optional().or(z.literal('')),
   pgCgpaYear: z.string().optional(),
   workExperience: z.array(experienceSchema).optional(),
   currentlyDoing: z.string().optional(),

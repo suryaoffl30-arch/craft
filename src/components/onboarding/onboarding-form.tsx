@@ -28,6 +28,8 @@ import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { doc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
+import MaleCharacter from './male-character';
+import FemaleCharacter from './female-character';
 
 const experienceSchema = z.object({
   role: z.string().optional(),
@@ -43,19 +45,22 @@ const internshipSchema = z.object({
   endDate: z.string().optional(),
 });
 
+const numericString = (schema: z.ZodString) =>
+  schema.regex(/^\d*\.?\d*$/, 'Please enter a valid number.');
+
 const onboardingSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
   phoneNumber: z.string().optional(),
   linkedinUrl: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
   gender: z.enum(['Male', 'Female'], { required_error: 'Gender is required.' }),
-  tenthGrade: z.string().optional(),
+  tenthGrade: numericString(z.string()).optional().or(z.literal('')),
   tenthGradeYear: z.string().optional(),
-  twelfthGrade: z.string().optional(),
+  twelfthGrade: numericString(z.string()).optional().or(z.literal('')),
   twelfthGradeYear: z.string().optional(),
-  ugGrade: z.string().optional(),
+  ugGrade: numericString(z.string()).optional().or(z.literal('')),
   ugGradeYear: z.string().optional(),
-  pgCgpa: z.string().optional(),
+  pgCgpa: numericString(z.string()).optional().or(z.literal('')),
   pgCgpaYear: z.string().optional(),
   workExperience: z.array(experienceSchema).optional(),
   currentlyDoing: z.string().optional(),
@@ -124,6 +129,8 @@ export default function OnboardingForm() {
       negatives: '',
     },
   });
+  
+  const gender = form.watch('gender');
 
   const { fields: workFields, append: appendWork } = useFieldArray({
     control: form.control,
