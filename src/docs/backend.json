@@ -72,6 +72,9 @@
           "items": {
             "type": "object",
             "properties": {
+              "companyName": {
+                "type": "string"
+              },
               "role": {
                 "type": "string"
               },
@@ -92,6 +95,9 @@
           "items": {
             "type": "object",
             "properties": {
+              "companyName": {
+                "type": "string"
+              },
               "role": {
                 "type": "string"
               },

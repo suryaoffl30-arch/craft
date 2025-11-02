@@ -39,6 +39,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Textarea } from '@/components/ui/textarea';
 
 const experienceSchema = z.object({
+  companyName: z.string().optional(),
   role: z.string().optional(),
   introduction: z.string().optional(),
   startDate: z.string().optional(),
@@ -46,6 +47,7 @@ const experienceSchema = z.object({
 });
 
 const internshipSchema = z.object({
+  companyName: z.string().optional(),
   role: z.string().optional(),
   introduction: z.string().optional(),
   startDate: z.string().optional(),
@@ -300,6 +302,9 @@ export default function SettingsPage() {
                 <h3 className="text-lg font-medium">Work Experience</h3>
                 {workFields.map((field, index) => (
                   <div key={field.id} className="p-4 border rounded-md space-y-2 relative">
+                    <FormField control={form.control} name={`workExperience.${index}.companyName`} render={({ field }) => (
+                      <FormItem><FormLabel>Company Name</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    )} />
                     <FormField control={form.control} name={`workExperience.${index}.role`} render={({ field }) => (
                       <FormItem><FormLabel>Role</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
                     )} />
@@ -309,7 +314,7 @@ export default function SettingsPage() {
                     <Button type="button" variant="destructive" size="sm" onClick={() => removeWork(index)} className="absolute top-2 right-2">Remove</Button>
                   </div>
                 ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => appendWork({role: '', introduction: ''})}>Add Work Experience</Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => appendWork({companyName: '', role: '', introduction: ''})}>Add Work Experience</Button>
               </div>
 
               {/* Internships */}
@@ -317,6 +322,9 @@ export default function SettingsPage() {
                 <h3 className="text-lg font-medium">Internships</h3>
                 {internFields.map((field, index) => (
                   <div key={field.id} className="p-4 border rounded-md space-y-2 relative">
+                     <FormField control={form.control} name={`internships.${index}.companyName`} render={({ field }) => (
+                      <FormItem><FormLabel>Company Name</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                    )} />
                     <FormField control={form.control} name={`internships.${index}.role`} render={({ field }) => (
                       <FormItem><FormLabel>Role</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
                     )} />
@@ -326,7 +334,7 @@ export default function SettingsPage() {
                     <Button type="button" variant="destructive" size="sm" onClick={() => removeIntern(index)} className="absolute top-2 right-2">Remove</Button>
                   </div>
                 ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => appendIntern({role: '', introduction: ''})}>Add Internship</Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => appendIntern({companyName: '', role: '', introduction: ''})}>Add Internship</Button>
               </div>
 
               {/* Skills & Personality */}
