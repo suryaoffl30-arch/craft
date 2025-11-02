@@ -4,13 +4,14 @@
  * Core Philosophy:
  * This ruleset enforces a strict user-ownership model for user profiles, roadmap items, and company bookmarks.
  * Other collections (categories, companies, skills, roles, roleSkills, and articles) are publicly readable.
+ * Write access to company data is restricted to authenticated users.
  *
  * Data Structure:
  * - /users/{userId}: User profiles, accessible only by the user themselves.
  * - /users/{userId}/roadmapItems/{roadmapItemId}: Roadmap items, accessible only by the owning user.
  * - /users/{userId}/companyBookmarks/{bookmarkId}: Company bookmarks, accessible only by the owning user.
  * - /categories/{categoryId}: Company categories, publicly readable.
- * - /companies/{companyId}: Company information, publicly readable.
+ * - /companies/{companyId}: Company information, publicly readable, writable by authenticated users.
  * - /skills/{skillId}: Skills, publicly readable.
  * - /roles/{roleId}: Roles, publicly readable.
  * - /roleSkills/{roleSkillId}: Role-skill mappings, publicly readable.
@@ -77,17 +78,16 @@ service cloud.firestore {
      * @path /companies/{companyId}
      * @allow (get) Any user can read a company.
      * @allow (list) Any user can list companies.
-     * @deny (create) No one can create a company.
-     * @deny (update) No one can update a company.
-     * @deny (delete) No one can delete a company.
-     * @principle Allows public read access, denies write access.
+     * @allow (write) Any authenticated user can create, update, or delete company data.
+     * @principle Allows public read access, restricts write access to signed-in users.
      */
     match /companies/{companyId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
       allow get: if true;
       allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow write: if isSignedIn();
     }
 
     /**
