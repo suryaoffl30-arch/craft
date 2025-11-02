@@ -1,0 +1,470 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the CareerCraft platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "gender": {
+          "type": "string",
+          "description": "User's gender."
+        },
+        "educationLevel": {
+          "type": "string",
+          "description": "User's highest level of education."
+        },
+        "careerGoal": {
+          "type": "string",
+          "description": "User's stated career goal."
+        },
+        "skillTags": {
+          "type": "array",
+          "description": "List of skills associated with the user.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resumeUrl": {
+          "type": "string",
+          "description": "URL of the user's uploaded resume.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "phoneNumber",
+        "firstName",
+        "lastName"
+      ]
+    },
+    "Company": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Company",
+      "type": "object",
+      "description": "Represents a company listed in the CareerCraft rankings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the company entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the company."
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "URL of the company logo.",
+          "format": "uri"
+        },
+        "marketCap": {
+          "type": "number",
+          "description": "Market capitalization of the company."
+        },
+        "price": {
+          "type": "number",
+          "description": "Current stock price of the company."
+        },
+        "workforce": {
+          "type": "number",
+          "description": "Number of employees in the company's workforce."
+        },
+        "country": {
+          "type": "string",
+          "description": "Country where the company is headquartered."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to Category. (Relationship: Category 1:N Company)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "marketCap",
+        "workforce",
+        "country"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a category of companies (e.g., Technology, Finance).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the category."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "RoadmapItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RoadmapItem",
+      "type": "object",
+      "description": "Represents an item in a user's personalized roadmap.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the roadmap item entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N RoadmapItem)"
+        },
+        "skillToLearn": {
+          "type": "string",
+          "description": "Skill to be learned in this roadmap item."
+        },
+        "resourceLink": {
+          "type": "string",
+          "description": "Link to a learning resource for the skill.",
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the roadmap item (Pending, In Progress, Completed)."
+        },
+        "week": {
+          "type": "number",
+          "description": "Week number for this roadmap item."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "skillToLearn",
+        "resourceLink",
+        "status",
+        "week"
+      ]
+    },
+    "Skill": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Skill",
+      "type": "object",
+      "description": "Represents a skill required for a specific role.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the skill entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the skill."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Role": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Role",
+      "type": "object",
+      "description": "Represents a career role (e.g., Software Developer, Data Analyst).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the role entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the role."
+        },
+        "averageSalaryRange": {
+          "type": "string",
+          "description": "Average salary range for the role."
+        },
+        "difficultyRating": {
+          "type": "string",
+          "description": "Difficulty rating of the role (Easy, Medium, Hard)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "averageSalaryRange",
+        "difficultyRating"
+      ]
+    },
+    "RoleSkill": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RoleSkill",
+      "type": "object",
+      "description": "Represents the skills required for a specific role.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RoleSkill entity."
+        },
+        "roleId": {
+          "type": "string",
+          "description": "Reference to Role. (Relationship: Role 1:N RoleSkill)"
+        },
+        "skillId": {
+          "type": "string",
+          "description": "Reference to Skill. (Relationship: Skill 1:N RoleSkill)"
+        }
+      },
+      "required": [
+        "id",
+        "roleId",
+        "skillId"
+      ]
+    },
+    "Article": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Article",
+      "type": "object",
+      "description": "Represents an educational article or guide.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the article entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the article."
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the article."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to Category. (Relationship: Category 1:N Article)"
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "URL of the article thumbnail image.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content"
+      ]
+    },
+    "UserCompanyBookmark": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserCompanyBookmark",
+      "type": "object",
+      "description": "Represents a user's bookmark of a company.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserCompanyBookmark entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserCompanyBookmark)"
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N UserCompanyBookmark)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "companyId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  This uses path-based ownership, where only the user can read/write their own profile data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Stores categories of companies.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "The unique identifier for the category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}",
+        "definition": {
+          "entityName": "Company",
+          "schema": {
+            "$ref": "#/backend/entities/Company"
+          },
+          "description": "Stores company information.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "The unique identifier for the company."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/roadmapItems/{roadmapItemId}",
+        "definition": {
+          "entityName": "RoadmapItem",
+          "schema": {
+            "$ref": "#/backend/entities/RoadmapItem"
+          },
+          "description": "Stores roadmap items for a specific user. Uses path-based ownership for simple security rules.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "roadmapItemId",
+              "description": "The unique identifier for the roadmap item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/skills/{skillId}",
+        "definition": {
+          "entityName": "Skill",
+          "schema": {
+            "$ref": "#/backend/entities/Skill"
+          },
+          "description": "Stores skill information.",
+          "params": [
+            {
+              "name": "skillId",
+              "description": "The unique identifier for the skill."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles/{roleId}",
+        "definition": {
+          "entityName": "Role",
+          "schema": {
+            "$ref": "#/backend/entities/Role"
+          },
+          "description": "Stores role information.",
+          "params": [
+            {
+              "name": "roleId",
+              "description": "The unique identifier for the role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roleSkills/{roleSkillId}",
+        "definition": {
+          "entityName": "RoleSkill",
+          "schema": {
+            "$ref": "#/backend/entities/RoleSkill"
+          },
+          "description": "Stores role-skill mappings.",
+          "params": [
+            {
+              "name": "roleSkillId",
+              "description": "The unique identifier for the role-skill mapping."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/articles/{articleId}",
+        "definition": {
+          "entityName": "Article",
+          "schema": {
+            "$ref": "#/backend/entities/Article"
+          },
+          "description": "Stores article information.",
+          "params": [
+            {
+              "name": "articleId",
+              "description": "The unique identifier for the article."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/companyBookmarks/{bookmarkId}",
+        "definition": {
+          "entityName": "UserCompanyBookmark",
+          "schema": {
+            "$ref": "#/backend/entities/UserCompanyBookmark"
+          },
+          "description": "Stores user's company bookmarks. Uses path-based ownership for simple security rules.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "bookmarkId",
+              "description": "The unique identifier for the bookmark."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, while adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). I have also followed the architecture stratigies. \n\n**Authorization Independence:**\n\n*   Denormalization is heavily used to avoid `get()` calls in security rules. For instance, the `RoadmapItem` collection is structured under `/users/{userId}/roadmapItems/{roadmapItemId}`, ensuring that each roadmap item inherits the user's ID. This eliminates the need to fetch user data when applying security rules to roadmap items.\n\n**Structural Segregation:**\n\n*   User-specific data is segregated under `/users/{userId}` to ensure that only the user has access to their data. This segregation simplifies the security rules, as each collection has a clear and consistent access pattern.\n\n**Access Modeling:**\n\n*   **Path-Based Ownership:** The `/users/{userId}` path ensures that user-specific data like roadmap items and company bookmarks are directly owned by the user, making security rules straightforward.\n\n**QAPs (Rules Are Not Filters):**\n\n*   The structure supports secure `list` operations by ensuring that each collection's documents share the same security requirements. Segregation of user-specific data under `/users/{userId}` allows listing only the documents owned by the authenticated user without needing complex filtering rules.\n\n\n**Additional Notes:**\n\n*   The structure is designed to be easily extensible. New features can be added by creating new collections or subcollections under the appropriate paths.\n*   All IDs are strings, which aligns with Firestore best practices.\n\nThis structure enables clear, robust, and easily debuggable security rules, ensuring a secure and scalable application."
+  }
+}
