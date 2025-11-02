@@ -33,7 +33,7 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { useState } from 'react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { companies, type Company } from '@/lib/data';
+import { Company } from '@/lib/types';
 import {
     Select,
     SelectContent,
@@ -45,6 +45,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Badge } from "../ui/badge";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
 
 
 const getLogoUrl = (logoId: string) => {
@@ -73,7 +75,7 @@ export const columns: ColumnDef<Company>[] = [
       cell: ({ row }) => (
         <div className="flex items-center gap-3">
             <Image 
-                src={getLogoUrl(row.original.logo)} 
+                src={getLogoUrl(row.original.logoUrl as string)} 
                 alt={`${row.getValue("name")} logo`}
                 width={40}
                 height={40}
@@ -128,7 +130,7 @@ export const columns: ColumnDef<Company>[] = [
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-3">
                             <Image 
-                                src={getLogoUrl(company.logo)} 
+                                src={getLogoUrl(company.logoUrl as string)} 
                                 alt={`${company.name} logo`}
                                 width={40}
                                 height={40}
@@ -145,13 +147,13 @@ export const columns: ColumnDef<Company>[] = [
                        <div>
                            <h4 className="font-semibold mb-2">Top Roles</h4>
                            <div className="flex flex-wrap gap-2">
-                               {company.topRoles.map(role => <Badge key={role} variant="secondary">{role}</Badge>)}
+                               {company.topRoles?.map(role => <Badge key={role} variant="secondary">{role}</Badge>)}
                            </div>
                        </div>
                        <div>
                            <h4 className="font-semibold mb-2">Top Skills</h4>
                            <div className="flex flex-wrap gap-2">
-                               {company.requiredSkills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}
+                               {company.requiredSkills?.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}
                            </div>
                        </div>
                     </div>
@@ -284,6 +286,9 @@ function CompanyTable({ data, countryFilter, setCountryFilter }: { data: Company
 
 
 export default function Rankings() {
+    const firestore = useFirestore();
+    const companiesQuery = useMemoFirebase(() => collection(firestore, 'companies'), [firestore]);
+    const { data: companies, isLoading } = useCollection<Company>(companiesQuery);
     const [countryFilter, setCountryFilter] = useState('All');
     const categories = ['Technology', 'Finance', 'Healthcare'];
     
@@ -298,14 +303,16 @@ export default function Rankings() {
                 Explore top companies by country and category, with live market data.
             </p>
         </div>
-
+        {isLoading ? (
+            <div>Loading...</div>
+        ) : (
         <Tabs defaultValue="country" className="w-full">
           <TabsList className="grid w-full grid-cols-2 md:w-[400px] mx-auto mb-8">
             <TabsTrigger value="country">By Country</TabsTrigger>
             <TabsTrigger value="category">By Category</TabsTrigger>
           </TabsList>
           <TabsContent value="country">
-            <CompanyTable data={companies} countryFilter={countryFilter} setCountryFilter={setCountryFilter} />
+            <CompanyTable data={companies || []} countryFilter={countryFilter} setCountryFilter={setCountryFilter} />
           </TabsContent>
           <TabsContent value="category">
             <Tabs defaultValue={categories[0]} className="w-full" orientation="vertical">
@@ -318,7 +325,7 @@ export default function Rankings() {
                     <div className="md:col-span-3">
                         {categories.map(category => (
                             <TabsContent key={category} value={category}>
-                                <CompanyTable data={companies.filter(c => c.category === category)} countryFilter="All" setCountryFilter={() => {}} />
+                                <CompanyTable data={(companies || []).filter(c => c.category === category)} countryFilter="All" setCountryFilter={() => {}} />
                             </TabsContent>
                         ))}
                     </div>
@@ -326,6 +333,7 @@ export default function Rankings() {
             </Tabs>
           </TabsContent>
         </Tabs>
+        )}
       </div>
     </section>
   );
