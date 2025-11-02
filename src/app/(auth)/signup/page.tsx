@@ -32,7 +32,7 @@ import { useRouter } from 'next/navigation';
 import { setDoc, doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { getAuth, onAuthStateChanged, User } from "firebase/auth";
+import { getAuth, onAuthStateChanged, User, createUserWithEmailAndPassword, AuthError } from "firebase/auth";
 
 const signupSchema = z
   .object({
@@ -118,15 +118,18 @@ export default function SignupPage() {
   const passwordValue = form.watch('password');
 
   const handleUserCreation = (user: User | null) => {
-    if (user && user.email) {
+    if (user && user.email && !user.metadata.creationTime) { // Check if it's a new user
       const userRef = doc(firestore, 'users', user.uid);
       const userData = {
         id: user.uid,
         email: user.email,
         firstName: user.displayName?.split(' ')[0] || '',
         lastName: user.displayName?.split(' ')[1] || '',
+        onboardingCompleted: false
       };
       setDocumentNonBlocking(userRef, userData, { merge: true });
+    }
+     if (user) {
       router.push('/dashboard');
     }
   };
@@ -137,8 +140,20 @@ export default function SignupPage() {
   }, [auth, firestore, router]);
 
 
-  const onSubmit = (data: SignupFormValues) => {
-    initiateEmailSignUp(auth, data.email, data.password);
+  const onSubmit = async (data: SignupFormValues) => {
+    try {
+      await createUserWithEmailAndPassword(auth, data.email, data.password);
+      // onAuthStateChanged will handle the redirect
+    } catch (error: any) {
+      if (error.code === 'auth/email-already-in-use') {
+        form.setError('email', {
+          type: 'manual',
+          message: 'This email is already in use. Please log in.',
+        });
+      } else {
+        console.error("Signup Error:", error);
+      }
+    }
   };
 
   const handleGoogleSignIn = () => {
