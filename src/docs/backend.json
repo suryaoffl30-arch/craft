@@ -72,9 +72,18 @@
           "items": {
             "type": "object",
             "properties": {
-              "role": { "type": "string" },
-              "startDate": { "type": "string" },
-              "endDate": { "type": "string" }
+              "role": {
+                "type": "string"
+              },
+              "introduction": {
+                "type": "string"
+              },
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
             }
           }
         },
@@ -83,9 +92,18 @@
           "items": {
             "type": "object",
             "properties": {
-              "role": { "type": "string" },
-              "startDate": { "type": "string" },
-              "endDate": { "type": "string" }
+              "role": {
+                "type": "string"
+              },
+              "introduction": {
+                "type": "string"
+              },
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
             }
           }
         },
@@ -96,29 +114,29 @@
           "type": "string"
         },
         "linkedinUrl": {
-            "type": "string",
-            "format": "uri"
+          "type": "string",
+          "format": "uri"
         },
         "currentlyDoing": {
-            "type": "string"
+          "type": "string"
         },
         "interests": {
-            "type": "string"
+          "type": "string"
         },
         "skillSets": {
-            "type": "string"
+          "type": "string"
         },
         "tenthGradeYear": {
-            "type": "string"
+          "type": "string"
         },
         "twelfthGradeYear": {
-            "type": "string"
+          "type": "string"
         },
         "ugGradeYear": {
-            "type": "string"
+          "type": "string"
         },
         "pgCgpaYear": {
-            "type": "string"
+          "type": "string"
         }
       },
       "required": [

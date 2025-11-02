@@ -33,12 +33,14 @@ import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
 
 const experienceSchema = z.object({
   role: z.string().optional(),
+  introduction: z.string().optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
 });
 
 const internshipSchema = z.object({
   role: z.string().optional(),
+  introduction: z.string().optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
 });
@@ -89,6 +91,11 @@ const generateYearOptions = () => {
     return years;
 };
 
+const generateYearOptionsWithPresent = () => {
+    const years = generateYearOptions();
+    return ["Present", ...years];
+}
+
 export default function OnboardingForm() {
   const [currentStep, setCurrentStep] = useState(0);
   const [positiveComment, setPositiveComment] = useState('');
@@ -112,9 +119,9 @@ export default function OnboardingForm() {
       ugGradeYear: '',
       pgCgpa: '',
       pgCgpaYear: '',
-      workExperience: [{ role: '', startDate: '', endDate: '' }],
+      workExperience: [{ role: '', introduction: '', startDate: '', endDate: '' }],
       currentlyDoing: '',
-      internships: [{ role: '', startDate: '', endDate: '' }],
+      internships: [{ role: '', introduction: '', startDate: '', endDate: '' }],
       skillSets: '',
       interests: '',
       positives: '',
@@ -135,6 +142,7 @@ export default function OnboardingForm() {
 
   const selectedGender = form.watch('gender');
   const yearOptions = generateYearOptions();
+  const yearOptionsWithPresent = generateYearOptionsWithPresent();
 
   const processStep = async () => {
     const fieldsToValidate = steps[currentStep].fields;
@@ -299,9 +307,16 @@ export default function OnboardingForm() {
                       <FormLabel>Work Experience</FormLabel>
                       {workFields.map((field, index) => (
                         <div key={field.id} className="p-4 border rounded-md space-y-2">
-                          <FormField control={form.control} name={`workExperience.${index}.role`} render={({ field }) => (
+                           <FormField control={form.control} name={`workExperience.${index}.role`} render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Role & Introduction</FormLabel>
+                              <FormLabel>Role</FormLabel>
+                              <FormControl><Input placeholder="e.g., Software Engineer" {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}/>
+                          <FormField control={form.control} name={`workExperience.${index}.introduction`} render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Introduction</FormLabel>
                               <FormControl><Textarea placeholder="Describe your role and responsibilities..." {...field} /></FormControl>
                               <FormMessage />
                             </FormItem>
@@ -322,7 +337,7 @@ export default function OnboardingForm() {
                                 <FormLabel>End Date</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                   <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
-                                  <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                                  <SelectContent>{yearOptionsWithPresent.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
                                 </Select>
                                 <FormMessage />
                               </FormItem>
@@ -330,7 +345,7 @@ export default function OnboardingForm() {
                           </div>
                         </div>
                       ))}
-                      <Button type="button" variant="outline" size="sm" onClick={() => appendWork({ role: '', startDate: '', endDate: '' })}>
+                      <Button type="button" variant="outline" size="sm" onClick={() => appendWork({ role: '', introduction:'', startDate: '', endDate: '' })}>
                         <Plus className="mr-2 h-4 w-4" /> Add Experience
                       </Button>
                     </div>
@@ -339,9 +354,16 @@ export default function OnboardingForm() {
                       <FormLabel>Internships</FormLabel>
                        {internFields.map((field, index) => (
                          <div key={field.id} className="p-4 border rounded-md space-y-2">
-                           <FormField control={form.control} name={`internships.${index}.role`} render={({ field }) => (
+                            <FormField control={form.control} name={`internships.${index}.role`} render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Role</FormLabel>
+                              <FormControl><Input placeholder="e.g., Frontend Developer Intern" {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}/>
+                           <FormField control={form.control} name={`internships.${index}.introduction`} render={({ field }) => (
                              <FormItem>
-                               <FormLabel>Role & Introduction</FormLabel>
+                               <FormLabel>Introduction</FormLabel>
                                <FormControl><Textarea placeholder="Describe your internship role..." {...field} /></FormControl>
                                <FormMessage />
                              </FormItem>
@@ -362,7 +384,7 @@ export default function OnboardingForm() {
                                 <FormLabel>End Date</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                   <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
-                                  <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                                  <SelectContent>{yearOptionsWithPresent.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
                                 </Select>
                                 <FormMessage />
                               </FormItem>
@@ -370,7 +392,7 @@ export default function OnboardingForm() {
                           </div>
                          </div>
                        ))}
-                       <Button type="button" variant="outline" size="sm" onClick={() => appendIntern({ role: '', startDate: '', endDate: '' })}>
+                       <Button type="button" variant="outline" size="sm" onClick={() => appendIntern({ role: '', introduction:'', startDate: '', endDate: '' })}>
                          <Plus className="mr-2 h-4 w-4" /> Add Internship
                        </Button>
                      </div>
