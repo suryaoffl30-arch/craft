@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -53,7 +53,7 @@ const onboardingSchema = z.object({
   gender: z.enum(['Male', 'Female'], { required_error: 'Gender is required.' }),
   tenthGrade: z.string().optional(),
   tenthGradeYear: z.string().optional(),
-  twelfthGrade: z.string().optional(),
+  twelfthGrade: zstring().optional(),
   twelfthGradeYear: z.string().optional(),
   ugGrade: z.string().optional(),
   ugGradeYear: z.string().optional(),
@@ -72,7 +72,7 @@ type OnboardingFormValues = z.infer<typeof onboardingSchema>;
 
 const steps = [
   { id: 'personal', fields: ['firstName', 'lastName', 'phoneNumber', 'linkedinUrl', 'gender'], title: "Let's start with the basics" },
-  { id: 'education', fields: ['tenthGrade', 'twelfthGrade', 'ugGrade', 'pgCgpa'], title: "Tell us about your education" },
+  { id: 'education', fields: ['tenthGrade', 'tenthGradeYear', 'twelfthGrade', 'twelfthGradeYear', 'ugGrade', 'ugGradeYear', 'pgCgpa', 'pgCgpaYear'], title: "Tell us about your education" },
   { id: 'experience', fields: ['workExperience', 'currentlyDoing', 'internships', 'skillSets'], title: "What's your professional background?" },
   { id: 'personality', fields: ['interests', 'positives', 'negatives'], title: "A little about yourself" },
 ];
@@ -92,7 +92,11 @@ const generateYearOptions = () => {
 };
 
 const generateYearOptionsWithPresent = () => {
-    const years = generateYearOptions();
+    const currentYear = new Date().getFullYear();
+    const years = [];
+    for (let year = currentYear + 5; year >= 1970; year--) {
+        years.push(year.toString());
+    }
     return ["Present", ...years];
 }
 
