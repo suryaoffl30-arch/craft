@@ -1,6 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -29,20 +29,33 @@ import { doc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import MaleCharacter from './male-character';
 import FemaleCharacter from './female-character';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
+
+const experienceSchema = z.object({
+  role: z.string().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+});
+
+const internshipSchema = z.object({
+  role: z.string().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+});
 
 const onboardingSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
   phoneNumber: z.string().optional(),
   linkedinUrl: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
-  gender: z.enum(['Male', 'Female']),
+  gender: z.enum(['Male', 'Female'], { required_error: 'Gender is required.' }),
   tenthGrade: z.string().optional(),
   twelfthGrade: z.string().optional(),
   ugGrade: z.string().optional(),
-  workExperience: z.string().optional(),
+  pgCgpa: z.string().optional(),
+  workExperience: z.array(experienceSchema).optional(),
   currentlyDoing: z.string().optional(),
-  internships: z.string().optional(),
+  internships: z.array(internshipSchema).optional(),
   skillSets: z.string().optional(),
   interests: z.string().optional(),
   positives: z.string().optional(),
@@ -53,7 +66,7 @@ type OnboardingFormValues = z.infer<typeof onboardingSchema>;
 
 const steps = [
   { id: 'personal', fields: ['firstName', 'lastName', 'phoneNumber', 'linkedinUrl', 'gender'], title: "Let's start with the basics" },
-  { id: 'education', fields: ['tenthGrade', 'twelfthGrade', 'ugGrade'], title: "Tell us about your education" },
+  { id: 'education', fields: ['tenthGrade', 'twelfthGrade', 'ugGrade', 'pgCgpa'], title: "Tell us about your education" },
   { id: 'experience', fields: ['workExperience', 'currentlyDoing', 'internships', 'skillSets'], title: "What's your professional background?" },
   { id: 'personality', fields: ['interests', 'positives', 'negatives'], title: "A little about yourself" },
 ];
@@ -90,15 +103,27 @@ export default function OnboardingForm() {
       tenthGrade: '',
       twelfthGrade: '',
       ugGrade: '',
-      workExperience: '',
+      pgCgpa: '',
+      workExperience: [{ role: '', startDate: '', endDate: '' }],
       currentlyDoing: '',
-      internships: '',
+      internships: [{ role: '', startDate: '', endDate: '' }],
       skillSets: '',
       interests: '',
       positives: '',
       negatives: '',
     },
   });
+
+  const { fields: workFields, append: appendWork } = useFieldArray({
+    control: form.control,
+    name: 'workExperience',
+  });
+
+  const { fields: internFields, append: appendIntern } = useFieldArray({
+    control: form.control,
+    name: 'internships',
+  });
+
 
   const selectedGender = form.watch('gender');
   const yearOptions = generateYearOptions();
@@ -125,7 +150,7 @@ export default function OnboardingForm() {
     router.push('/dashboard');
   };
 
-  const Character = selectedGender === 'Male' ? FemaleCharacter : MaleCharacter;
+  const Character = selectedGender === 'Male' ? MaleCharacter : FemaleCharacter;
 
   return (
     <Card className="max-w-4xl mx-auto">
@@ -191,31 +216,29 @@ export default function OnboardingForm() {
                   <>
                     <FormField control={form.control} name="tenthGrade" render={({ field }) => (
                       <FormItem>
-                        <FormLabel>10th Grade Completion Year</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
-                            <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
-                        </Select>
+                        <FormLabel>10th Grade Percentage/CGPA</FormLabel>
+                        <FormControl><Input placeholder="e.g., 85% or 9.2" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )}/>
                     <FormField control={form.control} name="twelfthGrade" render={({ field }) => (
                       <FormItem>
-                        <FormLabel>12th Grade Completion Year</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
-                            <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
-                        </Select>
+                        <FormLabel>12th Grade Percentage/CGPA</FormLabel>
+                        <FormControl><Input placeholder="e.g., 88% or 9.5" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )}/>
                     <FormField control={form.control} name="ugGrade" render={({ field }) => (
                       <FormItem>
-                        <FormLabel>UG Graduation Year</FormLabel>
-                         <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
-                            <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
-                        </Select>
+                        <FormLabel>UG Grade/CGPA</FormLabel>
+                         <FormControl><Input placeholder="e.g., 76% or 8.1" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}/>
+                    <FormField control={form.control} name="pgCgpa" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Post Graduate CGPA (if applicable)</FormLabel>
+                         <FormControl><Input placeholder="e.g., 8.5" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )}/>
@@ -231,20 +254,87 @@ export default function OnboardingForm() {
                         </FormItem>
                       )}
                     />
-                    <FormField control={form.control} name="workExperience" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Work Experience</FormLabel>
-                        <FormControl><Textarea placeholder="Describe your roles and responsibilities..." {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}/>
-                     <FormField control={form.control} name="internships" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Internships</FormLabel>
-                        <FormControl><Textarea placeholder="List any internships you've completed..." {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}/>
+
+                    <div className="space-y-4">
+                      <FormLabel>Work Experience</FormLabel>
+                      {workFields.map((field, index) => (
+                        <div key={field.id} className="p-4 border rounded-md space-y-2">
+                          <FormField control={form.control} name={`workExperience.${index}.role`} render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Role & Introduction</FormLabel>
+                              <FormControl><Textarea placeholder="Describe your role and responsibilities..." {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}/>
+                          <div className="grid grid-cols-2 gap-4">
+                            <FormField control={form.control} name={`workExperience.${index}.startDate`} render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Start Date</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
+                                  <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}/>
+                            <FormField control={form.control} name={`workExperience.${index}.endDate`} render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>End Date</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
+                                  <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}/>
+                          </div>
+                        </div>
+                      ))}
+                      <Button type="button" variant="outline" size="sm" onClick={() => appendWork({ role: '', startDate: '', endDate: '' })}>
+                        <Plus className="mr-2 h-4 w-4" /> Add Experience
+                      </Button>
+                    </div>
+
+                     <div className="space-y-4">
+                      <FormLabel>Internships</FormLabel>
+                       {internFields.map((field, index) => (
+                         <div key={field.id} className="p-4 border rounded-md space-y-2">
+                           <FormField control={form.control} name={`internships.${index}.role`} render={({ field }) => (
+                             <FormItem>
+                               <FormLabel>Role & Introduction</FormLabel>
+                               <FormControl><Textarea placeholder="Describe your internship role..." {...field} /></FormControl>
+                               <FormMessage />
+                             </FormItem>
+                           )}/>
+                           <div className="grid grid-cols-2 gap-4">
+                            <FormField control={form.control} name={`internships.${index}.startDate`} render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Start Date</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
+                                  <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}/>
+                            <FormField control={form.control} name={`internships.${index}.endDate`} render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>End Date</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
+                                  <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}/>
+                          </div>
+                         </div>
+                       ))}
+                       <Button type="button" variant="outline" size="sm" onClick={() => appendIntern({ role: '', startDate: '', endDate: '' })}>
+                         <Plus className="mr-2 h-4 w-4" /> Add Internship
+                       </Button>
+                     </div>
+
                      <FormField control={form.control} name="skillSets" render={({ field }) => (
                       <FormItem>
                         <FormLabel>Skill Sets</FormLabel>

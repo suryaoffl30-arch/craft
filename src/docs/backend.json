@@ -64,11 +64,30 @@
         "ugGrade": {
           "type": "string"
         },
-        "workExperience": {
+        "pgCgpa": {
           "type": "string"
         },
+        "workExperience": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string" },
+              "startDate": { "type": "string" },
+              "endDate": { "type": "string" }
+            }
+          }
+        },
         "internships": {
-          "type": "string"
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string" },
+              "startDate": { "type": "string" },
+              "endDate": { "type": "string" }
+            }
+          }
         },
         "positives": {
           "type": "string"
