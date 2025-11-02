@@ -26,9 +26,18 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useState } from 'react';
 import { Eye, EyeOff, Rocket } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { useAuth } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { setDoc, doc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { getAuth, onAuthStateChanged } from "firebase/auth";
 
 const signupSchema = z
   .object({
+    firstName: z.string().min(1, 'First name is required'),
+    lastName: z.string().min(1, 'Last name is required'),
     email: z.string().email('Invalid email address'),
     phone: z.string().min(10, 'Phone number must be at least 10 digits'),
     password: z
@@ -96,6 +105,10 @@ const PasswordStrength = ({ password }: { password?: string }) => {
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const router = useRouter();
+
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
     mode: 'onChange',
@@ -104,13 +117,30 @@ export default function SignupPage() {
       phone: '',
       password: '',
       confirmPassword: '',
+      firstName: '',
+      lastName: '',
     },
   });
   const passwordValue = form.watch('password');
 
   const onSubmit = (data: SignupFormValues) => {
-    console.log(data);
-    // Handle signup logic here
+    initiateEmailSignUp(auth, data.email, data.password);
+    
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+        if (user) {
+            const userRef = doc(firestore, 'users', user.uid);
+            const userData = {
+                id: user.uid,
+                email: data.email,
+                phoneNumber: data.phone,
+                firstName: data.firstName,
+                lastName: data.lastName,
+            };
+            setDocumentNonBlocking(userRef, userData, { merge: true });
+            router.push('/dashboard');
+            unsubscribe();
+        }
+    });
   };
 
   const authBgImage = PlaceHolderImages.find(
@@ -159,6 +189,34 @@ export default function SignupPage() {
                   onSubmit={form.handleSubmit(onSubmit)}
                   className="space-y-4"
                 >
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="firstName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>First Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="John" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="lastName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Last Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Doe" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                   <FormField
                     control={form.control}
                     name="email"

@@ -24,6 +24,10 @@ import {
 } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowRight, Rocket } from 'lucide-react';
+import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { useAuth } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { onAuthStateChanged } from 'firebase/auth';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -33,6 +37,8 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
+  const auth = useAuth();
+  const router = useRouter();
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -42,8 +48,13 @@ export default function LoginPage() {
   });
 
   const onSubmit = (data: LoginFormValues) => {
-    console.log(data);
-    // Handle login logic here
+    initiateEmailSignIn(auth, data.email, data.password);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        router.push('/dashboard');
+        unsubscribe();
+      }
+    });
   };
 
   const authBgImage = PlaceHolderImages.find(
