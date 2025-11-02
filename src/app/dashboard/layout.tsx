@@ -1,0 +1,153 @@
+'use client';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  SidebarTrigger,
+  SidebarInset,
+} from '@/components/ui/sidebar';
+import Link from 'next/link';
+import {
+  Bell,
+  Book,
+  Bot,
+  Compass,
+  LayoutDashboard,
+  LifeBuoy,
+  Rocket,
+  ScanLine,
+  Settings,
+  Sheet,
+} from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { usePathname } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/theme-toggle';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import AiChatAssistant from '@/components/ai/chat-assistant';
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+
+  const navItems = [
+    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/dashboard/companies', label: 'Companies', icon: Sheet },
+    {
+      href: '/dashboard/skill-analyzer',
+      label: 'Skill Analyzer',
+      icon: ScanLine,
+    },
+    { href: '/dashboard/roadmap', label: 'Roadmap', icon: Rocket },
+    {
+      href: '/dashboard/career-explorer',
+      label: 'Career Explorer',
+      icon: Compass,
+    },
+    { href: '/dashboard/articles', label: 'Articles', icon: Book },
+    { href: '/dashboard/ask-ai', label: 'Ask CareerCraft', icon: Bot },
+  ];
+
+  const bottomNavItems = [
+    { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+    { href: '/dashboard/help', label: 'Help', icon: LifeBuoy },
+  ];
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2">
+            <Rocket className="w-6 h-6 text-primary" />
+            <span className="text-lg font-semibold font-headline">
+              CareerCraft
+            </span>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            {navItems.map(item => (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={item.label}
+                >
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter>
+          <SidebarMenu>
+            {bottomNavItems.map(item => (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={item.label}
+                >
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+          <SidebarTrigger className="md:hidden" />
+          <div className="flex w-full items-center justify-end gap-4">
+            <ThemeToggle />
+            <Button variant="ghost" size="icon">
+              <Bell className="h-5 w-5" />
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                  <Avatar>
+                    <AvatarImage src="https://picsum.photos/seed/avatar/100/100" data-ai-hint="person" />
+                    <AvatarFallback>U</AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>Profile</DropdownMenuItem>
+                <DropdownMenuItem>Settings</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>Logout</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </header>
+        <main className="flex-1 p-4 md:p-6 lg:p-8">
+            {children}
+            <AiChatAssistant />
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}

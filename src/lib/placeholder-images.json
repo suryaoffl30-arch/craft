@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-background",
+      "description": "Abstract background with code-like elements",
+      "imageUrl": "https://images.unsplash.com/photo-1579567761406-4684ee0c75b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhYnN0cmFjdCUyMHRlY2h8ZW58MHx8fHwxNzYyMDA2NDc1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract tech"
+    },
+    {
+      "id": "auth-background",
+      "description": "Motivational image for authentication pages",
+      "imageUrl": "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxvZmZpY2UlMjB3b3JrfGVufDB8fHx8MTc2MTk5OTI4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "office work"
+    },
+    {
+      "id": "company-logo-1",
+      "description": "Placeholder logo for a tech company",
+      "imageUrl": "https://images.unsplash.com/photo-1747862712521-e4a37b12a039?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxsb2dvJTIwYWJzdHJhY3R8ZW58MHx8fHwxNzYyMDUzOTkyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo abstract"
+    },
+    {
+      "id": "company-logo-2",
+      "description": "Placeholder logo for a finance company",
+      "imageUrl": "https://images.unsplash.com/photo-1630332159758-c02a3accc8fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bG9nbyUyMG1pbmltYWx8ZW58MHx8fHwxNzYxOTk2OTQyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo minimal"
+    },
+    {
+      "id": "company-logo-3",
+      "description": "Placeholder logo for a healthcare company",
+      "imageUrl": "https://images.unsplash.com/photo-1574141894038-cd0f99f7d703?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsb2dvJTIwc2ltcGxlfGVufDB8fHx8MTc2MjA2NTYwOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo simple"
+    },
+    {
+      "id": "career-guide-1",
+      "description": "Thumbnail for interview preparation guide",
+      "imageUrl": "https://images.unsplash.com/photo-1758518727653-5650fd9e146c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxpbnRlcnZpZXclMjBwcm9mZXNzaW9uYWx8ZW58MHx8fHwxNzYyMDY1NjA4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "interview professional"
+    },
+    {
+      "id": "career-guide-2",
+      "description": "Thumbnail for mock interview guide",
+      "imageUrl": "https://images.unsplash.com/photo-1633457896836-f8d6025c85d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtZWV0aW5nJTIwZGlzY3Vzc2lvbnxlbnwwfHx8fDE3NjIwNjU2MDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "meeting discussion"
+    },
+    {
+      "id": "career-guide-3",
+      "description": "Thumbnail for resume templates",
+      "imageUrl": "https://images.unsplash.com/photo-1693045181676-57199422ee66?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxyZXN1bWUlMjBkb2N1bWVudHxlbnwwfHx8fDE3NjE5ODgzNjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "resume document"
+    },
+    {
+      "id": "profile-avatar",
+      "description": "User profile avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjE5ODk0NTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    }
+  ]
 }
