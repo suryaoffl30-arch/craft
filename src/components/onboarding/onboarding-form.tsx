@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -35,13 +35,16 @@ const onboardingSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
   phoneNumber: z.string().optional(),
+  linkedinUrl: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
   gender: z.enum(['Male', 'Female']),
   tenthGrade: z.string().optional(),
   twelfthGrade: z.string().optional(),
   ugGrade: z.string().optional(),
   workExperience: z.string().optional(),
+  currentlyDoing: z.string().optional(),
   internships: z.string().optional(),
   skillSets: z.string().optional(),
+  interests: z.string().optional(),
   positives: z.string().optional(),
   negatives: z.string().optional(),
 });
@@ -49,16 +52,25 @@ const onboardingSchema = z.object({
 type OnboardingFormValues = z.infer<typeof onboardingSchema>;
 
 const steps = [
-  { id: 'personal', fields: ['firstName', 'lastName', 'phoneNumber', 'gender'], title: "Let's start with the basics" },
+  { id: 'personal', fields: ['firstName', 'lastName', 'phoneNumber', 'linkedinUrl', 'gender'], title: "Let's start with the basics" },
   { id: 'education', fields: ['tenthGrade', 'twelfthGrade', 'ugGrade'], title: "Tell us about your education" },
-  { id: 'experience', fields: ['workExperience', 'internships', 'skillSets'], title: "What's your professional background?" },
-  { id: 'personality', fields: ['positives', 'negatives'], title: "A little about yourself" },
+  { id: 'experience', fields: ['workExperience', 'currentlyDoing', 'internships', 'skillSets'], title: "What's your professional background?" },
+  { id: 'personality', fields: ['interests', 'positives', 'negatives'], title: "A little about yourself" },
 ];
 
 const positiveComments = [
   "Great start!", "Awesome!", "Keep it up!", "You're doing great!", 
   "Fantastic!", "Excellent!", "Wonderful!", "Perfect!"
 ];
+
+const generateYearOptions = () => {
+    const currentYear = new Date().getFullYear();
+    const years = [];
+    for (let year = currentYear; year >= 1970; year--) {
+        years.push(year.toString());
+    }
+    return years;
+};
 
 export default function OnboardingForm() {
   const [currentStep, setCurrentStep] = useState(0);
@@ -73,19 +85,23 @@ export default function OnboardingForm() {
       firstName: '',
       lastName: '',
       phoneNumber: '',
-      gender: 'Male',
+      linkedinUrl: '',
+      gender: undefined,
       tenthGrade: '',
       twelfthGrade: '',
       ugGrade: '',
       workExperience: '',
+      currentlyDoing: '',
       internships: '',
       skillSets: '',
+      interests: '',
       positives: '',
       negatives: '',
     },
   });
 
   const selectedGender = form.watch('gender');
+  const yearOptions = generateYearOptions();
 
   const processStep = async () => {
     const fieldsToValidate = steps[currentStep].fields;
@@ -147,10 +163,18 @@ export default function OnboardingForm() {
                         </FormItem>
                       )}
                     />
+                     <FormField control={form.control} name="linkedinUrl" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>LinkedIn Profile URL</FormLabel>
+                          <FormControl><Input placeholder="https://linkedin.com/in/yourprofile" {...field} /></FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                     <FormField control={form.control} name="gender" render={({ field }) => (
                         <FormItem>
                           <FormLabel>Gender</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl><SelectTrigger><SelectValue placeholder="Select your gender" /></SelectTrigger></FormControl>
                             <SelectContent>
                               <SelectItem value="Male">Male</SelectItem>
@@ -167,22 +191,31 @@ export default function OnboardingForm() {
                   <>
                     <FormField control={form.control} name="tenthGrade" render={({ field }) => (
                       <FormItem>
-                        <FormLabel>10th Grade (%)</FormLabel>
-                        <FormControl><Input {...field} /></FormControl>
+                        <FormLabel>10th Grade Completion Year</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
+                            <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}/>
                     <FormField control={form.control} name="twelfthGrade" render={({ field }) => (
                       <FormItem>
-                        <FormLabel>12th Grade (%)</FormLabel>
-                        <FormControl><Input {...field} /></FormControl>
+                        <FormLabel>12th Grade Completion Year</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
+                            <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}/>
                     <FormField control={form.control} name="ugGrade" render={({ field }) => (
                       <FormItem>
-                        <FormLabel>UG Grade (CGPA)</FormLabel>
-                        <FormControl><Input {...field} /></FormControl>
+                        <FormLabel>UG Graduation Year</FormLabel>
+                         <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
+                            <SelectContent>{yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}/>
@@ -190,6 +223,14 @@ export default function OnboardingForm() {
                 )}
                 {currentStep === 2 && (
                    <>
+                    <FormField control={form.control} name="currentlyDoing" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>What are you currently doing?</FormLabel>
+                          <FormControl><Input placeholder="e.g., Working as a Software Engineer, Studying, etc." {...field} /></FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                     <FormField control={form.control} name="workExperience" render={({ field }) => (
                       <FormItem>
                         <FormLabel>Work Experience</FormLabel>
@@ -215,6 +256,14 @@ export default function OnboardingForm() {
                 )}
                  {currentStep === 3 && (
                    <>
+                    <FormField control={form.control} name="interests" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>What are your interests?</FormLabel>
+                          <FormControl><Textarea placeholder="e.g., AI, Web Development, Mobile Apps..." {...field} /></FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                     <FormField control={form.control} name="positives" render={({ field }) => (
                       <FormItem>
                         <FormLabel>What are your biggest strengths?</FormLabel>
@@ -235,7 +284,7 @@ export default function OnboardingForm() {
             </Form>
           </div>
           <div className="relative flex flex-col items-center justify-center">
-              <Character className="w-48 h-auto" />
+              {selectedGender && <Character className="w-48 h-auto" />}
               {positiveComment && (
                 <div className="absolute top-1/2 -translate-y-full mt-4 bg-primary text-primary-foreground text-sm font-semibold py-1 px-3 rounded-full shadow-lg">
                   {positiveComment}
