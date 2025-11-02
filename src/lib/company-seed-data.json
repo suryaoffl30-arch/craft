@@ -1,0 +1,87 @@
+
+[
+  {
+    "id": "innovatech",
+    "rank": 1,
+    "name": "Innovatech",
+    "logoUrl": "company-logo-1",
+    "marketCap": "$2.5T",
+    "price": "$150.00",
+    "workforce": "150,000",
+    "country": "USA",
+    "category": "Technology",
+    "description": "A leading technology giant specializing in software and hardware.",
+    "topRoles": ["Software Engineer", "Product Manager", "Data Scientist"],
+    "requiredSkills": ["React", "Node.js", "Python", "AWS", "Machine Learning"]
+  },
+  {
+    "id": "finsecure",
+    "rank": 2,
+    "name": "FinSecure",
+    "logoUrl": "company-logo-2",
+    "marketCap": "$1.2T",
+    "price": "$300.50",
+    "workforce": "80,000",
+    "country": "UK",
+    "category": "Finance",
+    "description": "A global financial services firm providing investment banking and asset management.",
+    "topRoles": ["Financial Analyst", "Investment Banker", "Risk Manager"],
+    "requiredSkills": ["Excel", "SQL", "Financial Modeling", "Tableau", "R"]
+  },
+  {
+    "id": "healthwell",
+    "rank": 3,
+    "name": "HealthWell",
+    "logoUrl": "company-logo-3",
+    "marketCap": "$800B",
+    "price": "$80.25",
+    "workforce": "250,000",
+    "country": "Canada",
+    "category": "Healthcare",
+    "description": "A multinational healthcare company focused on pharmaceuticals and medical devices.",
+    "topRoles": ["Research Scientist", "Medical Sales Rep", "Clinical Trial Manager"],
+    "requiredSkills": ["Biotechnology", "Pharmacology", "Sales", "Project Management", "Data Analysis"]
+  },
+  {
+    "id": "quantumleap",
+    "rank": 4,
+    "name": "QuantumLeap",
+    "logoUrl": "company-logo-1",
+    "marketCap": "$1.8T",
+    "price": "$220.75",
+    "workforce": "95,000",
+    "country": "USA",
+    "category": "Technology",
+    "description": "Pioneers in quantum computing and artificial intelligence solutions.",
+    "topRoles": ["Quantum Researcher", "AI/ML Engineer", "Cloud Architect"],
+    "requiredSkills": ["Qiskit", "TensorFlow", "PyTorch", "Kubernetes", "Go"]
+  },
+    {
+    "id": "nexusbank",
+    "rank": 5,
+    "name": "Nexus Bank",
+    "logoUrl": "company-logo-2",
+    "marketCap": "$950B",
+    "price": "$120.00",
+    "workforce": "120,000",
+    "country": "Germany",
+    "category": "Finance",
+    "description": "A leading digital bank transforming personal and business finance.",
+    "topRoles": ["Data Engineer", "Cybersecurity Analyst", "UX/UI Designer"],
+    "requiredSkills": ["Python", "Spark", "Network Security", "Figma", "JavaScript"]
+  },
+  {
+    "id": "biogenex",
+    "rank": 6,
+    "name": "BioGenex",
+    "logoUrl": "company-logo-3",
+    "marketCap": "$600B",
+    "price": "$150.45",
+    "workforce": "60,000",
+    "country": "USA",
+    "category": "Healthcare",
+    "description": "A biotechnology company developing therapies for genetic diseases.",
+    "topRoles": ["Geneticist", "Bioinformatics Scientist", "Regulatory Affairs Manager"],
+    "requiredSkills": ["CRISPR", "Next-Gen Sequencing", "R", "Python", "FDA Regulations"]
+  }
+]

@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Card,
@@ -16,7 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useUser } from '@/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc, writeBatch } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import { useForm } from 'react-hook-form';
@@ -30,10 +31,13 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { Loader2 } from 'lucide-react';
+import companySeedData from '@/lib/company-seed-data.json';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -44,6 +48,62 @@ const profileSchema = z.object({
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
+
+function DataManagementCard() {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSeedData = async () => {
+    setIsLoading(true);
+    try {
+      const batch = writeBatch(firestore);
+      companySeedData.forEach(company => {
+        const companyRef = doc(firestore, 'companies', company.id);
+        batch.set(companyRef, company);
+      });
+      await batch.commit();
+      toast({
+        title: 'Data Seeded',
+        description: `${companySeedData.length} companies have been uploaded to Firestore.`,
+      });
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Error Seeding Data',
+        description: error.message || 'An unknown error occurred.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Data Management</CardTitle>
+        <CardDescription>
+          Manage the application's data. This is a one-time operation.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Alert>
+          <AlertTitle>Warning!</AlertTitle>
+          <AlertDescription>
+            This will overwrite the existing companies data in Firestore with
+            the data from `src/lib/company-seed-data.json`.
+          </AlertDescription>
+        </Alert>
+        <Button onClick={handleSeedData} disabled={isLoading} className="mt-4">
+          {isLoading ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : null}
+          Seed Company Data
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function SettingsPage() {
   const { user } = useUser();
@@ -85,14 +145,14 @@ export default function SettingsPage() {
           });
         })
         .catch(error => {
-            errorEmitter.emit(
-                'permission-error',
-                new FirestorePermissionError({
-                    path: userRef.path,
-                    operation: 'update',
-                    requestResourceData: data,
-                })
-            );
+          errorEmitter.emit(
+            'permission-error',
+            new FirestorePermissionError({
+              path: userRef.path,
+              operation: 'update',
+              requestResourceData: data,
+            })
+          );
         });
     }
   };
@@ -104,9 +164,7 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Profile Settings</CardTitle>
-          <CardDescription>
-            Update your personal information.
-          </CardDescription>
+          <CardDescription>Update your personal information.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -158,10 +216,7 @@ export default function SettingsPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Education Level</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      value={field.value}
-                    >
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your education" />
@@ -185,7 +240,10 @@ export default function SettingsPage() {
                   <FormItem>
                     <FormLabel>Career Goal</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Senior Software Engineer" {...field} />
+                      <Input
+                        placeholder="e.g., Senior Software Engineer"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -196,6 +254,7 @@ export default function SettingsPage() {
           </Form>
         </CardContent>
       </Card>
+      <DataManagementCard />
     </div>
   );
 }
