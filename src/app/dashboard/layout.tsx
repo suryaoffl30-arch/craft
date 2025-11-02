@@ -17,6 +17,7 @@ import {
   Book,
   Bot,
   Compass,
+  FileText,
   LayoutDashboard,
   LifeBuoy,
   Rocket,
@@ -88,6 +89,7 @@ export default function DashboardLayout({
       label: 'Career Explorer',
       icon: Compass,
     },
+    { href: '/dashboard/resume-builder', label: 'Resume Builder', icon: FileText },
     { href: '/dashboard/articles', label: 'Articles', icon: Book },
     { href: '/dashboard/ask-ai', label: 'Ask CareerCraft', icon: Bot },
   ];
