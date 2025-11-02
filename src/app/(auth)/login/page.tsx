@@ -24,10 +24,11 @@ import {
 } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowRight, Rocket } from 'lucide-react';
-import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase/non-blocking-login';
 import { useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { onAuthStateChanged } from 'firebase/auth';
+import { useEffect } from 'react';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -47,14 +48,21 @@ export default function LoginPage() {
     },
   });
 
-  const onSubmit = (data: LoginFormValues) => {
-    initiateEmailSignIn(auth, data.email, data.password);
+  useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
         router.push('/dashboard');
-        unsubscribe();
       }
     });
+    return () => unsubscribe();
+  }, [auth, router]);
+
+  const onSubmit = (data: LoginFormValues) => {
+    initiateEmailSignIn(auth, data.email, data.password);
+  };
+  
+  const handleGoogleSignIn = () => {
+    initiateGoogleSignIn(auth);
   };
 
   const authBgImage = PlaceHolderImages.find(
@@ -140,11 +148,11 @@ export default function LoginPage() {
                   <Button type="submit" className="w-full">
                     Login
                   </Button>
-                  <Button variant="outline" className="w-full">
-                    Login with Google
-                  </Button>
                 </form>
               </Form>
+              <Button variant="outline" className="w-full mt-4" onClick={handleGoogleSignIn}>
+                Login with Google
+              </Button>
               <div className="mt-4 text-center text-sm">
                 Don&apos;t have an account?{' '}
                 <Link href="/signup" className="underline">

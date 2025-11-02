@@ -54,10 +54,7 @@
       },
       "required": [
         "id",
-        "email",
-        "phoneNumber",
-        "firstName",
-        "lastName"
+        "email"
       ]
     },
     "Company": {
@@ -307,7 +304,8 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com"
     ]
   },
   "firestore": {

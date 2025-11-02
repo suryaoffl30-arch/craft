@@ -26,13 +26,13 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useState, useEffect } from 'react';
 import { Eye, EyeOff, Rocket } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { initiateEmailSignUp, initiateGoogleSignIn } from '@/firebase/non-blocking-login';
 import { useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { setDoc, doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { getAuth, onAuthStateChanged, User } from "firebase/auth";
 
 const signupSchema = z
   .object({
@@ -117,21 +117,32 @@ export default function SignupPage() {
   });
   const passwordValue = form.watch('password');
 
+  const handleUserCreation = (user: User | null) => {
+    if (user && user.email) {
+      const userRef = doc(firestore, 'users', user.uid);
+      const userData = {
+        id: user.uid,
+        email: user.email,
+        firstName: user.displayName?.split(' ')[0] || '',
+        lastName: user.displayName?.split(' ')[1] || '',
+      };
+      setDocumentNonBlocking(userRef, userData, { merge: true });
+      router.push('/dashboard');
+    }
+  };
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, handleUserCreation);
+    return () => unsubscribe();
+  }, [auth, firestore, router]);
+
+
   const onSubmit = (data: SignupFormValues) => {
     initiateEmailSignUp(auth, data.email, data.password);
-    
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-        if (user) {
-            const userRef = doc(firestore, 'users', user.uid);
-            const userData = {
-                id: user.uid,
-                email: data.email,
-            };
-            setDocumentNonBlocking(userRef, userData, { merge: true });
-            router.push('/dashboard');
-            unsubscribe();
-        }
-    });
+  };
+
+  const handleGoogleSignIn = () => {
+    initiateGoogleSignIn(auth);
   };
 
   const authBgImage = PlaceHolderImages.find(
@@ -237,11 +248,11 @@ export default function SignupPage() {
                   <Button type="submit" className="w-full">
                     Create an account
                   </Button>
-                  <Button variant="outline" className="w-full">
-                    Sign up with Google
-                  </Button>
                 </form>
               </Form>
+              <Button variant="outline" className="w-full mt-4" onClick={handleGoogleSignIn}>
+                Sign up with Google
+              </Button>
               <div className="mt-4 text-center text-sm">
                 Already have an account?{' '}
                 <Link href="/login" className="underline">
