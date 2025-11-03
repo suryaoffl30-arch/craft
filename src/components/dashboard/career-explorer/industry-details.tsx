@@ -5,7 +5,7 @@ import Image from 'next/image';
 export function IndustryDetails({ industry, companies }: { industry: any, companies: any[] }) {
   if (!industry) return null;
 
-  const industryCompanies = companies.filter(c => c.category === industry.name);
+  const industryCompanies = (companies || []).filter(c => c.category === industry.name);
 
   return (
     <div className="p-6">
