@@ -19,9 +19,9 @@ export function CompanyList({ companies, onSelectCompany, selectedCompany }: { c
   const [countryFilter, setCountryFilter] = useState('All');
   const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' }>({ key: 'valuation', direction: 'desc' });
 
-  const uniqueCountries = ['All', ...Array.from(new Set(companies.map(c => c.country)))];
+  const uniqueCountries = ['All', ...Array.from(new Set((companies || []).map(c => c.country)))];
 
-  const sortedAndFilteredCompanies = companies
+  const sortedAndFilteredCompanies = (companies || [])
     .filter(company => {
       const matchesSearch = company.name.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCountry = countryFilter === 'All' || company.country === countryFilter;
