@@ -72,6 +72,7 @@ export default function Header() {
                 <DropdownMenuItem>English</DropdownMenuItem>
                 <DropdownMenuItem>Español</DropdownMenuItem>
                 <DropdownMenuItem>Français</DropdownMenuItem>
+                <DropdownMenuItem>EUR</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <DropdownMenu>
@@ -123,7 +124,7 @@ export default function Header() {
                 ))}
                 <div className="flex items-center gap-2">
                     <Button variant="ghost" asChild className="flex-1">
-                        <Link href="/login" prefetch-={false}>Login</Link>
+                        <Link href="/login" prefetch={false}>Login</Link>
                     </Button>
                     <Button asChild className="flex-1">
                         <Link href="/signup" prefetch={false}>Sign Up</Link>
