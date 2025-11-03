@@ -5,7 +5,7 @@ import Image from 'next/image';
 export function RoleDetails({ role, companies }: { role: any, companies: any[] }) {
   if (!role) return null;
 
-  const hiringCompanies = companies.filter(c => c.topRoles?.includes(role.name));
+  const hiringCompanies = (companies || []).filter(c => c.topRoles?.includes(role.name));
 
   return (
     <div className="p-6">
