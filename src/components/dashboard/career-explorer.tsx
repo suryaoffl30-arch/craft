@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { roles }_from '@/lib/data';
+import { roles } from '@/lib/data';
 import {
   Card,
   CardContent,
