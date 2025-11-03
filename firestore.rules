@@ -13,8 +13,7 @@
  * - /categories/{categoryId}: Company categories, publicly readable.
  * - /companies/{companyId}: Company information, publicly readable, writable by authenticated users.
  * - /skills/{skillId}: Skills, publicly readable.
- * - /roles/{roleId}: Roles, publicly readable.
- * - /roleSkills/{roleSkillId}: Role-skill mappings, publicly readable.
+ * - /roles/{roleId}: Roles, publicly readable- /roleSkills/{roleSkillId}: Role-skill mappings, publicly readable.
  * - /articles/{articleId}: Articles, publicly readable.
  *
  * Key Security Decisions:
@@ -29,181 +28,59 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Controls access to user profile data.
-     * @path /users/{userId}
-     * @allow (create) User with ID 'user123' can create their profile.
-     * @allow (get) User with ID 'user123' can read their profile.
-     * @allow (update) User with ID 'user123' can update their profile.
-     * @allow (delete) User with ID 'user123' can delete their profile.
-     * @deny (create) User with ID 'user123' cannot create profile with ID 'otherUser'.
-     * @deny (get) User with ID 'user123' cannot read profile with ID 'otherUser'.
-     * @principle Enforces document ownership for all operations on user profiles.
-     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     match /users/{userId} {
-      // Helper function to check if the request is made by the owner of the document.
-      function isOwner(userId) {
+      function isOwner() {
         return request.auth != null && request.auth.uid == userId;
       }
-      function isSignedIn() {
-        return request.auth != null;
-      }
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isOwner(userId) && resource.data.id == userId;
-      allow delete: if isOwner(userId) && resource.data.id == userId;
+      allow read, write: if isOwner();
     }
 
-    /**
-     * @description Controls access to categories.
-     * @path /categories/{categoryId}
-     * @allow (get) Any user can read a category.
-     * @allow (list) Any user can list categories.
-     * @deny (create) No one can create a category.
-     * @deny (update) No one can update a category.
-     * @deny (delete) No one can delete a category.
-     * @principle Allows public read access, denies write access.
-     */
     match /categories/{categoryId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow read: if true;
+      allow write: if false;
     }
 
-    /**
-     * @description Controls access to company data.
-     * @path /companies/{companyId}
-     * @allow (get) Any user can read a company.
-     * @allow (list) Any user can list companies.
-     * @allow (write) Any authenticated user can create, update, or delete company data.
-     * @principle Allows public read access, restricts write access to signed-in users.
-     */
     match /companies/{companyId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-      allow get: if true;
-      allow list: if true;
+      allow read: if true;
       allow write: if isSignedIn();
     }
 
-    /**
-     * @description Controls access to roadmap items.
-     * @path /users/{userId}/roadmapItems/{roadmapItemId}
-     * @allow (create) User with ID 'user123' can create a roadmap item for themselves.
-     * @allow (get) User with ID 'user123' can read a roadmap item for themselves.
-     * @allow (update) User with ID 'user123' can update a roadmap item for themselves.
-     * @allow (delete) User with ID 'user123' can delete a roadmap item for themselves.
-     * @deny (create) User with ID 'user123' cannot create a roadmap item for 'otherUser'.
-     * @deny (get) User with ID 'user123' cannot read a roadmap item for 'otherUser'.
-     * @principle Enforces document ownership for all operations on roadmap items.
-     */
     match /users/{userId}/roadmapItems/{roadmapItemId} {
-      function isOwner(userId) {
+       function isOwner() {
         return request.auth != null && request.auth.uid == userId;
       }
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isOwner(userId) && resource.data.userId == userId;
-      allow delete: if isOwner(userId) && resource.data.userId == userId;
+      allow read, write: if isOwner();
     }
 
-    /**
-     * @description Controls access to skills.
-     * @path /skills/{skillId}
-     * @allow (get) Any user can read a skill.
-     * @allow (list) Any user can list skills.
-     * @deny (create) No one can create a skill.
-     * @deny (update) No one can update a skill.
-     * @deny (delete) No one can delete a skill.
-     * @principle Allows public read access, denies write access.
-     */
     match /skills/{skillId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow read: if true;
+      allow write: if false;
     }
 
-    /**
-     * @description Controls access to roles.
-     * @path /roles/{roleId}
-     * @allow (get) Any user can read a role.
-     * @allow (list) Any user can list roles.
-     * @deny (create) No one can create a role.
-     * @deny (update) No one can update a role.
-     * @deny (delete) No one can delete a role.
-     * @principle Allows public read access, denies write access.
-     */
     match /roles/{roleId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow read: if true;
+      allow write: if false;
     }
 
-    /**
-     * @description Controls access to role skills.
-     * @path /roleSkills/{roleSkillId}
-     * @allow (get) Any user can read a role skill.
-     * @allow (list) Any user can list role skills.
-     * @deny (create) No one can create a role skill.
-     * @deny (update) No one can update a role skill.
-     * @deny (delete) No one can delete a role skill.
-     * @principle Allows public read access, denies write access.
-     */
     match /roleSkills/{roleSkillId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow read: if true;
+      allow write: if false;
     }
 
-    /**
-     * @description Controls access to articles.
-     * @path /articles/{articleId}
-     * @allow (get) Any user can read an article.
-     * @allow (list) Any user can list articles.
-     * @deny (create) No one can create an article.
-     * @deny (update) No one can update an article.
-     * @deny (delete) No one can delete an article.
-     * @principle Allows public read access, denies write access.
-     */
     match /articles/{articleId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow read: if true;
+      allow write: if false;
     }
 
-    /**
-     * @description Controls access to user company bookmarks.
-     * @path /users/{userId}/companyBookmarks/{bookmarkId}
-     * @allow (create) User with ID 'user123' can create a company bookmark for themselves.
-     * @allow (get) User with ID 'user123' can read a company bookmark for themselves.
-     * @allow (update) User with ID 'user123' can update a company bookmark for themselves.
-     * @allow (delete) User with ID 'user123' can delete a company bookmark for themselves.
-     * @deny (create) User with ID 'user123' cannot create a company bookmark for 'otherUser'.
-     * @deny (get) User with ID 'user123' cannot read a company bookmark for 'otherUser'.
-     * @principle Enforces document ownership for all operations on company bookmarks.
-     */
     match /users/{userId}/companyBookmarks/{bookmarkId} {
-      function isOwner(userId) {
+      function isOwner() {
         return request.auth != null && request.auth.uid == userId;
       }
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isOwner(userId);
-      allow delete: if isOwner(userId);
+      allow read, write: if isOwner();
     }
   }
 }
