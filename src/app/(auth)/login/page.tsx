@@ -23,11 +23,11 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight, Rocket } from 'lucide-react';
-import { initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase/non-blocking-login';
+import { Rocket } from 'lucide-react';
+import { initiateGoogleSignIn } from '@/firebase/non-blocking-login';
 import { useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, signInWithEmailAndPassword } from 'firebase/auth';
 import { useEffect } from 'react';
 
 const loginSchema = z.object({
@@ -57,8 +57,21 @@ export default function LoginPage() {
     return () => unsubscribe();
   }, [auth, router]);
 
-  const onSubmit = (data: LoginFormValues) => {
-    initiateEmailSignIn(auth, data.email, data.password);
+  const onSubmit = async (data: LoginFormValues) => {
+    try {
+      await signInWithEmailAndPassword(auth, data.email, data.password);
+      // onAuthStateChanged will handle the redirect
+    } catch (error: any) {
+      if (error.code === 'auth/invalid-credential') {
+        form.setError('email', { type: 'manual', message: ' ' });
+        form.setError('password', {
+          type: 'manual',
+          message: 'Invalid email or password.',
+        });
+      } else {
+        console.error("Login Error:", error);
+      }
+    }
   };
   
   const handleGoogleSignIn = () => {
@@ -145,7 +158,7 @@ export default function LoginPage() {
                       </FormItem>
                     )}
                   />
-                  <Button type="submit" className="w-full">
+                  <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
                     Login
                   </Button>
                 </form>
