@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { RoadmapItemSchema } from '@/lib/types';
 
 const GenerateRoadmapInputSchema = z.object({
   desiredRole: z.string().describe('The desired career role for the user.'),
@@ -24,17 +25,6 @@ const GenerateRoadmapInputSchema = z.object({
     ),
 });
 export type GenerateRoadmapInput = z.infer<typeof GenerateRoadmapInputSchema>;
-
-export const RoadmapItemSchema = z.object({
-  week: z.number().describe('The week number in the roadmap.'),
-  skill: z.string().describe('The skill to learn in this week.'),
-  resourceLink: z.string().describe('A link to a resource for learning the skill.'),
-  status: z
-    .enum(['Pending', 'In Progress', 'Completed'])
-    .describe('The status of the roadmap item.'),
-});
-export type RoadmapItem = z.infer<typeof RoadmapItemSchema>;
-
 
 const GenerateRoadmapOutputSchema = z.object({
   roadmap: z.array(RoadmapItemSchema).describe('The generated personalized roadmap.'),

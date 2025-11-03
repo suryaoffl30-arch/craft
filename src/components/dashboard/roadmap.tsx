@@ -42,14 +42,8 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { RoadmapItem } from '@/lib/types';
 
-type RoadmapItem = {
-  id: string;
-  week: number;
-  skill: string;
-  resourceLink: string;
-  status: 'Pending' | 'In Progress' | 'Completed';
-};
 
 export default function Roadmap() {
   const [learningStyle, setLearningStyle] = useState('structured');
@@ -65,7 +59,7 @@ export default function Roadmap() {
   const { data: roadmap, isLoading: roadmapLoading } =
     useCollection<RoadmapItem>(roadmapQuery);
 
-  const toggleStatus = async (item: RoadmapItem) => {
+  const toggleStatus = async (item: RoadmapItem & { id: string }) => {
     if (!user) return;
     const newStatus =
       item.status === 'Pending'
