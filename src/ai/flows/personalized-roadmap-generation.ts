@@ -15,7 +15,7 @@ const GenerateRoadmapInputSchema = z.object({
   desiredRole: z.string().describe('The desired career role for the user.'),
   userSkills: z
     .array(z.string())
-    .describe('A list of the user\'s current skills.'),
+    .describe("A list of the user's current skills."),
   learningStyle: z
     .string()
     .optional()
@@ -25,7 +25,7 @@ const GenerateRoadmapInputSchema = z.object({
 });
 export type GenerateRoadmapInput = z.infer<typeof GenerateRoadmapInputSchema>;
 
-const RoadmapItemSchema = z.object({
+export const RoadmapItemSchema = z.object({
   week: z.number().describe('The week number in the roadmap.'),
   skill: z.string().describe('The skill to learn in this week.'),
   resourceLink: z.string().describe('A link to a resource for learning the skill.'),
@@ -33,6 +33,8 @@ const RoadmapItemSchema = z.object({
     .enum(['Pending', 'In Progress', 'Completed'])
     .describe('The status of the roadmap item.'),
 });
+export type RoadmapItem = z.infer<typeof RoadmapItemSchema>;
+
 
 const GenerateRoadmapOutputSchema = z.object({
   roadmap: z.array(RoadmapItemSchema).describe('The generated personalized roadmap.'),
@@ -49,7 +51,7 @@ const prompt = ai.definePrompt({
   name: 'generateRoadmapPrompt',
   input: {schema: GenerateRoadmapInputSchema},
   output: {schema: GenerateRoadmapOutputSchema},
-  prompt: `You are an AI career assistant that generates personalized roadmaps for users based on their desired role, current skills, and learning style.\n\nDesired Role: {{{desiredRole}}}\nCurrent Skills: {{#if userSkills}}{{#each userSkills}}- {{{this}}}\n{{/each}}{{else}}None{{/if}}\nLearning Style: {{{learningStyle}}}\n\nGenerate a roadmap with a list of skills to learn, resources, and status for each week. The roadmap should be tailored to the user's current skills and learning style, focusing on closing the skill gap for the desired role.  Each skill is a card that has a status (Pending, In Progress, Completed).\n\nOutput the result in JSON format. Make sure it is valid JSON.
+  prompt: `You are an AI career assistant that generates personalized roadmaps for users based on their desired role, current skills, and learning style.\n\nDesired Role: {{{desiredRole}}}\nCurrent Skills: {{#if userSkills}}{{#each userSkills}}- {{{this}}}\n{{/each}}{{else}}None{{/if}}\nLearning Style: {{{learningStyle}}}\n\nGenerate a roadmap with a list of skills to learn, resources, and status for each week. The roadmap should be tailored to the user's current skills and learning style, focusing on closing the skill gap for the desired role.  Each skill is a card that has a status (Pending, In Progress, Completed). By default, all generated items should have a status of "Pending".\n\nOutput the result in JSON format. Make sure it is valid JSON.
 \nExample:\n{
   "roadmap": [
     {

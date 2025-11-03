@@ -21,7 +21,16 @@ import { Badge } from '@/components/ui/badge';
 import { useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { Progress } from '../ui/progress';
-import { generateRoadmap, GenerateRoadmapOutput, RoadmapItem } from '@/ai/flows/personalized-roadmap-generation';
+import { generateRoadmap } from '@/ai/flows/personalized-roadmap-generation';
+import { useAuth, useFirestore } from '@/firebase';
+import {
+  collection,
+  writeBatch,
+  query,
+  getDocs,
+  doc,
+} from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 const allSkills = ["React", "Node.js", "Python", "AWS", "Machine Learning", "SQL", "Tableau", "Figma", "JavaScript", "Go", "Qiskit"];
 const roleSkills: { [key: string]: string[] } = {
@@ -36,6 +45,9 @@ export default function SkillAnalyzer() {
   const [currentSkill, setCurrentSkill] = useState('');
   const [analysis, setAnalysis] = useState<{ missing: string[], score: number } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { user } = useAuth();
+  const firestore = useFirestore();
+  const { toast } = useToast();
 
   const addSkill = () => {
     if (currentSkill && !userSkills.includes(currentSkill)) {
@@ -57,16 +69,43 @@ export default function SkillAnalyzer() {
   };
   
   const handleGenerateRoadmap = async () => {
-    if (!role) return;
+    if (!role || !user) return;
     setIsLoading(true);
     try {
-        const roadmapData = await generateRoadmap({ desiredRole: role, userSkills });
-        // Here you would typically pass this data to another component or state management
-        console.log("Generated Roadmap:", roadmapData);
-        alert("Roadmap generated successfully! Check the Roadmap widget.");
+        const result = await generateRoadmap({ desiredRole: role, userSkills });
+        
+        // Save the new roadmap to Firestore
+        const roadmapRef = collection(firestore, `users/${user.uid}/roadmapItems`);
+        
+        // 1. Delete all existing roadmap items
+        const existingItemsQuery = query(roadmapRef);
+        const existingItemsSnapshot = await getDocs(existingItemsQuery);
+        const deleteBatch = writeBatch(firestore);
+        existingItemsSnapshot.forEach(doc => {
+            deleteBatch.delete(doc.ref);
+        });
+        await deleteBatch.commit();
+
+        // 2. Add new roadmap items
+        const addBatch = writeBatch(firestore);
+        result.roadmap.forEach(item => {
+            const newItemRef = doc(roadmapRef);
+            addBatch.set(newItemRef, { ...item, id: newItemRef.id, userId: user.uid });
+        });
+        await addBatch.commit();
+        
+        toast({
+            title: "Roadmap Generated!",
+            description: "Your new personalized roadmap has been saved.",
+        });
+
     } catch(error) {
         console.error("Failed to generate roadmap:", error);
-        alert("Failed to generate roadmap. Please try again.");
+         toast({
+            variant: "destructive",
+            title: "Uh oh! Something went wrong.",
+            description: "Failed to generate or save the roadmap. Please try again.",
+        });
     } finally {
         setIsLoading(false);
     }
