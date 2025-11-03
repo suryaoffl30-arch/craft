@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CompanyList } from './company-list';
 import { RoleList } from './role-list';
 import { IndustryList } from './industry-list';
@@ -14,9 +14,21 @@ type View = 'companies' | 'roles' | 'industries';
 
 export function CareerExplorerClient({ companies, roles, industries }: { companies: any[], roles: any[], industries: any[] }) {
   const [view, setView] = useState<View>('companies');
-  const [selectedCompany, setSelectedCompany] = useState<any | null>(companies[0] || null);
+  const [selectedCompany, setSelectedCompany] = useState<any | null>(null);
   const [selectedRole, setSelectedRole] = useState<any | null>(null);
   const [selectedIndustry, setSelectedIndustry] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (companies?.length > 0) {
+      setSelectedCompany(companies[0]);
+    }
+    if (roles?.length > 0 && !companies?.length) {
+      setSelectedRole(roles[0]);
+    }
+     if (industries?.length > 0 && !companies?.length && !roles?.length) {
+      setSelectedIndustry(industries[0]);
+    }
+  }, [companies, roles, industries]);
 
   const handleSelectCompany = (company: any) => {
     setView('companies');
@@ -38,6 +50,21 @@ export function CareerExplorerClient({ companies, roles, industries }: { compani
     setSelectedCompany(null);
     setSelectedRole(null);
   };
+
+  const handleViewChange = (newView: View) => {
+    setView(newView);
+    setSelectedCompany(null);
+    setSelectedRole(null);
+    setSelectedIndustry(null);
+    if (newView === 'companies' && companies?.length > 0) {
+      setSelectedCompany(companies[0]);
+    } else if (newView === 'roles' && roles?.length > 0) {
+      setSelectedRole(roles[0]);
+    } else if (newView === 'industries' && industries?.length > 0) {
+      setSelectedIndustry(industries[0]);
+    }
+  }
+
 
   const renderSecondColumn = () => {
     switch (view) {
@@ -68,13 +95,13 @@ export function CareerExplorerClient({ companies, roles, industries }: { compani
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 h-[calc(100vh-12rem)]">
       <div className="md:col-span-2 bg-card border rounded-lg p-2 flex flex-col gap-2">
-        <Button variant={view === 'companies' ? 'secondary' : 'ghost'} onClick={() => { setView('companies'); setSelectedCompany(companies[0]); setSelectedRole(null); setSelectedIndustry(null); }} className="justify-start gap-2">
+        <Button variant={view === 'companies' ? 'secondary' : 'ghost'} onClick={() => handleViewChange('companies')} className="justify-start gap-2">
           <Building className="h-4 w-4" /> Companies
         </Button>
-        <Button variant={view === 'roles' ? 'secondary' : 'ghost'} onClick={() => { setView('roles'); setSelectedRole(roles[0]); setSelectedCompany(null); setSelectedIndustry(null);}} className="justify-start gap-2">
+        <Button variant={view === 'roles' ? 'secondary' : 'ghost'} onClick={() => handleViewChange('roles')} className="justify-start gap-2">
           <Briefcase className="h-4 w-4" /> Roles
         </Button>
-        <Button variant={view === 'industries' ? 'secondary' : 'ghost'} onClick={() => { setView('industries'); setSelectedIndustry(industries[0]); setSelectedCompany(null); setSelectedRole(null);}} className="justify-start gap-2">
+        <Button variant={view === 'industries' ? 'secondary' : 'ghost'} onClick={() => handleViewChange('industries')} className="justify-start gap-2">
           <Factory className="h-4 w-4" /> Industries
         </Button>
       </div>
