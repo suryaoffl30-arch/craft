@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { roles } from '@/lib/data';
+import { careerRoles } from '@/lib/data';
 import {
   Card,
   CardContent,
@@ -13,7 +13,7 @@ import { Badge } from '../ui/badge';
 import { companies } from '@/lib/data';
 
 const CareerExplorer = () => {
-  const [selectedRole, setSelectedRole] = useState(roles[0]);
+  const [selectedRole, setSelectedRole] = useState(careerRoles[0]);
 
   return (
     <div className="grid md:grid-cols-3 gap-6">
@@ -22,7 +22,7 @@ const CareerExplorer = () => {
           <CardTitle>Explore Roles</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {roles.map(role => (
+          {careerRoles.map(role => (
             <Button
               key={role.title}
               variant={selectedRole.title === role.title ? 'secondary' : 'ghost'}
